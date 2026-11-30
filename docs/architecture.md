@@ -282,3 +282,4 @@ curl -s https://cancer-co-scientist-a2ui-tuqfoo33eq-ue.a.run.app/api/v1/config/r
 - **Rubric Evidence FAQs (All 6 Domains)**: [FAQs.md](./FAQs.md)
 - **Machine-Verifiable Compliance Attestation**: [compliance_attestation.json](./compliance_attestation.json)
 - **Detailed GCP Cost Worksheet (Live Inventory)**: [COST_WORKSHEET.md](./COST_WORKSHEET.md)
+- **Dedicated Evaluation Framework & Scorecard (All 7 Eval Layers)**: [EVALS.md](./EVALS.md)
