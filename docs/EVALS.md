@@ -1,5 +1,7 @@
 # Evaluation Framework & Scorecard (`docs/EVALS.md`)
 
+![Evaluation Scorecard Slide](./images/evals-scorecard-slide.svg)
+
 This document is the dedicated reference for **every type of evaluation** executed across **Cancer Co-Scientist & Reusable GraphAgents** (`cancer-coscientist-graphagents`). Following **DOC-01** (*AI Agent Quality Engineering & Observability*), our evaluation strategy deliberately goes **far beyond LLM-as-a-Judge**—combining deterministic Information Retrieval (IR) metrics, glass-box multi-turn trajectory assertions, continuous 10-minute online production monitors, adversarial security/compliance tests, and 7-rubric governance audits.
 
 ---

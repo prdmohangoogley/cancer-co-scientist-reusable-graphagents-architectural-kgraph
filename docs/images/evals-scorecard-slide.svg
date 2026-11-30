@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-2%" y="-4%" width="104%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+  </defs>
+
+  <!-- Slide Background -->
+  <rect width="1280" height="720" fill="#f8fafc"/>
+
+  <!-- Top Executive Header -->
+  <rect x="0" y="0" width="1280" height="86" fill="url(#headerGrad)"/>
+  <rect x="0" y="83" width="1280" height="3" fill="#3b82f6"/>
+  <text x="36" y="38" font-size="24" font-weight="700" fill="#ffffff" letter-spacing="-0.3">Cancer Co-Scientist &amp; GraphAgents — Evaluation Scorecard</text>
+  <text x="36" y="64" font-size="13.5" fill="#cbd5e1">Beyond LLM-as-a-Judge: Deterministic IR, Glass-Box Trajectories (Specs 13–14), Live Online Monitors &amp; 7-Rubric Governance</text>
+
+  <!-- Overall Status Pill -->
+  <rect x="1068" y="24" width="176" height="38" rx="19" fill="#065f46" stroke="#10b981" stroke-width="1.5"/>
+  <circle cx="1090" cy="43" r="5" fill="#34d399"/>
+  <text x="1104" y="48" font-size="13" font-weight="700" fill="#ecfdf5">ALL 7 LAYERS PASS</text>
+
+  <!-- Row 1: 5 Hero KPI Cards -->
+  <!-- KPI 1 -->
+  <rect x="36" y="106" width="228" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <rect x="36" y="106" width="6" height="96" rx="3" fill="#2563eb"/>
+  <text x="56" y="130" font-size="11.5" font-weight="700" fill="#64748b">CI REGRESSION SUITE</text>
+  <text x="56" y="166" font-size="30" font-weight="800" fill="#0f172a">98 / 98</text>
+  <text x="56" y="188" font-size="11.5" fill="#2563eb" font-weight="600">100% Pass · Security &amp; Resilience</text>
+
+  <!-- KPI 2 -->
+  <rect x="281" y="106" width="228" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <rect x="281" y="106" width="6" height="96" rx="3" fill="#10b981"/>
+  <text x="301" y="130" font-size="11.5" font-weight="700" fill="#64748b">LIVE ONLINE MONITORS</text>
+  <text x="301" y="166" font-size="30" font-weight="800" fill="#0f172a">1.00</text>
+  <text x="301" y="188" font-size="11.5" fill="#059669" font-weight="600">Safety &amp; Tool-Use Quality (10-min)</text>
+
+  <!-- KPI 3 -->
+  <rect x="526" y="106" width="228" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <rect x="526" y="106" width="6" height="96" rx="3" fill="#7c3aed"/>
+  <text x="546" y="130" font-size="11.5" font-weight="700" fill="#64748b">15-ALGO ROUTING &amp; IR</text>
+  <text x="546" y="166" font-size="30" font-weight="800" fill="#0f172a">&gt; 95%</text>
+  <text x="546" y="188" font-size="11.5" fill="#6d28d9" font-weight="600">P@10 ≥ 0.88 · R@10 ≥ 0.80 · mAP ≥ 0.82</text>
+
+  <!-- KPI 4 -->
+  <rect x="771" y="106" width="228" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <rect x="771" y="106" width="6" height="96" rx="3" fill="#ea580c"/>
+  <text x="791" y="130" font-size="11.5" font-weight="700" fill="#64748b">REGULATORY COMPLIANCE</text>
+  <text x="791" y="166" font-size="30" font-weight="800" fill="#0f172a">10 / 10</text>
+  <text x="791" y="188" font-size="11.5" fill="#c2410c" font-weight="600">HIPAA · PCI-DSS 4.0 · FedRAMP High</text>
+
+  <!-- KPI 5 -->
+  <rect x="1016" y="106" width="228" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <rect x="1016" y="106" width="6" height="96" rx="3" fill="#0284c7"/>
+  <text x="1036" y="130" font-size="11.5" font-weight="700" fill="#64748b">GOVERNANCE RUBRICS</text>
+  <text x="1036" y="166" font-size="30" font-weight="800" fill="#0f172a">7 / 7</text>
+  <text x="1036" y="188" font-size="11.5" fill="#0369a1" font-weight="600">All MCP Engineering Rubrics PASS</text>
+
+  <!-- Row 2 Left Panel: 7-Layer Evaluation Scorecard Table -->
+  <rect x="36" y="220" width="760" height="448" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <text x="56" y="248" font-size="15" font-weight="700" fill="#0f172a">7-Layer Multi-Agent Evaluation Matrix</text>
+
+  <!-- Table Header -->
+  <rect x="52" y="262" width="728" height="32" rx="6" fill="#f1f5f9"/>
+  <text x="64" y="282" font-size="11" font-weight="700" fill="#475569">EVALUATION LAYER</text>
+  <text x="242" y="282" font-size="11" font-weight="700" fill="#475569">TARGET SCOPE</text>
+  <text x="415" y="282" font-size="11" font-weight="700" fill="#475569">VERIFIED METRICS &amp; THRESHOLDS</text>
+  <text x="720" y="282" font-size="11" font-weight="700" fill="#475569">STATUS</text>
+
+  <!-- Row 1 -->
+  <rect x="52" y="298" width="728" height="48" fill="#ffffff"/>
+  <line x1="52" y1="346" x2="780" y2="346" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="64" y="319" font-size="12" font-weight="700" fill="#0f172a">1. Unit &amp; Resilience</text>
+  <text x="64" y="335" font-size="10.5" fill="#64748b">Deterministic CI Gate</text>
+  <text x="242" y="325" font-size="11.5" fill="#334155">Tools, Auth, HITL, CB</text>
+  <text x="415" y="319" font-size="11.5" fill="#0f172a">98/98 unit tests · RECOVERABLE_ERROR</text>
+  <text x="415" y="335" font-size="10.5" fill="#64748b">CircuitBreaker + bounded asyncio timeouts</text>
+  <rect x="708" y="311" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="326" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 2 -->
+  <rect x="52" y="347" width="728" height="48" fill="#f8fafc"/>
+  <line x1="52" y1="395" x2="780" y2="395" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="64" y="368" font-size="12" font-weight="700" fill="#0f172a">2. Security &amp; Spec 16</text>
+  <text x="64" y="384" font-size="10.5" fill="#64748b">Adversarial &amp; Compliance</text>
+  <text x="242" y="374" font-size="11.5" fill="#334155">Model Armor · PIIScrubber</text>
+  <text x="415" y="368" font-size="11.5" fill="#0f172a">100% Injection/XSS block · Allow-list active</text>
+  <text x="415" y="384" font-size="10.5" fill="#64748b">10/10 HIPAA/PCI-DSS 4.0/FedRAMP SHA-256</text>
+  <rect x="708" y="360" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="375" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 3 -->
+  <rect x="52" y="396" width="728" height="48" fill="#ffffff"/>
+  <line x1="52" y1="444" x2="780" y2="444" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="64" y="417" font-size="12" font-weight="700" fill="#0f172a">3. IR &amp; Algo Routing</text>
+  <text x="64" y="433" font-size="10.5" fill="#64748b">Offline Golden Cases</text>
+  <text x="242" y="423" font-size="11.5" fill="#334155">15-Algo Router · PrimeKG</text>
+  <text x="415" y="417" font-size="11.5" fill="#0f172a">P@10 ≥ 0.88 · R@10 ≥ 0.80 · mAP ≥ 0.82</text>
+  <text x="415" y="433" font-size="10.5" fill="#64748b">agent.correct_algorithm_choice &gt; 0.95</text>
+  <rect x="708" y="409" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="424" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 4 -->
+  <rect x="52" y="445" width="728" height="48" fill="#f8fafc"/>
+  <line x1="52" y1="493" x2="780" y2="493" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="64" y="466" font-size="12" font-weight="700" fill="#0f172a">4. Live Bench &amp; GEA</text>
+  <text x="64" y="482" font-size="10.5" fill="#64748b">Latency &amp; Cache SLAs</text>
+  <text x="242" y="472" font-size="11.5" fill="#334155">Agent Engine + Spanner</text>
+  <text x="415" y="466" font-size="11.5" fill="#0f172a">p50 &lt;120ms · p95 &lt;500ms · p99 &lt;1500ms</text>
+  <text x="415" y="482" font-size="10.5" fill="#64748b">KV Prefix Cache ≥ 60% (~45% token savings)</text>
+  <rect x="708" y="458" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="473" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 5 -->
+  <rect x="52" y="494" width="728" height="48" fill="#ffffff"/>
+  <line x1="52" y1="542" x2="780" y2="542" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="64" y="515" font-size="12" font-weight="700" fill="#0f172a">5. Glass-Box Trajectory</text>
+  <text x="64" y="531" font-size="10.5" fill="#64748b">Specs 13 &amp; 14 EvalRun</text>
+  <text x="242" y="521" font-size="11.5" fill="#334155">Worker + Orchestrator</text>
+  <text x="415" y="515" font-size="11.5" fill="#0f172a">EXACT / IN_ORDER tool call assertions</text>
+  <text x="415" y="531" font-size="10.5" fill="#64748b">Memory Bank recall + Agent Platform SUCCEEDED</text>
+  <rect x="708" y="507" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="522" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 6 -->
+  <rect x="52" y="543" width="728" height="48" fill="#f8fafc"/>
+  <line x1="52" y1="591" x2="780" y2="591" stroke="#f1f5f9" stroke-width="1"/>
+  <text x="64" y="564" font-size="12" font-weight="700" fill="#0f172a">6. Online Evaluators</text>
+  <text x="64" y="580" font-size="10.5" fill="#64748b">10-Min Live Trace Cron</text>
+  <text x="242" y="570" font-size="11.5" fill="#334155">Prod Cloud Trace Spans</text>
+  <text x="415" y="564" font-size="11.5" fill="#0f172a">safety_v1: 1.00 · tool_use_quality_v1: 1.00</text>
+  <text x="415" y="580" font-size="10.5" fill="#64748b">hallucination_v1: 0.76 – 1.00 (Grounded)</text>
+  <rect x="708" y="556" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="571" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 7 -->
+  <rect x="52" y="592" width="728" height="58" fill="#ffffff"/>
+  <text x="64" y="615" font-size="12" font-weight="700" fill="#0f172a">7. Governance Audits</text>
+  <text x="64" y="631" font-size="10.5" fill="#64748b">Arch Guidelines MCP</text>
+  <text x="242" y="621" font-size="11.5" fill="#334155">Code, IaC, Docs, WAF</text>
+  <text x="415" y="615" font-size="11.5" fill="#0f172a">7/7 Rubrics PASS (AI/ML 5/5 · Sec 10/10)</text>
+  <text x="415" y="631" font-size="10.5" fill="#64748b">Reliability 4/4 · Cost 3/3 · Ops 4/4 · Change 8/8 · Docs 7/7</text>
+  <rect x="708" y="608" width="60" height="22" rx="11" fill="#dcfce7"/>
+  <text x="738" y="623" font-size="10.5" font-weight="700" fill="#166534" text-anchor="middle">PASS</text>
+
+  <!-- Row 2 Right Panel Top: Live Online Monitor Scores -->
+  <rect x="814" y="220" width="430" height="226" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <text x="834" y="248" font-size="15" font-weight="700" fill="#0f172a">Live Online Evaluator Scores (Prod)</text>
+  <text x="834" y="266" font-size="11" fill="#64748b">Continuous 10-min sampling over Vertex AI GenAI OTel spans</text>
+
+  <!-- Bar 1 -->
+  <text x="834" y="294" font-size="11.5" font-weight="600" fill="#1e293b">Orchestrator · tool_use_quality_v1</text>
+  <text x="1224" y="294" font-size="11.5" font-weight="700" fill="#059669" text-anchor="end">1.00</text>
+  <rect x="834" y="301" width="390" height="10" rx="5" fill="#e2e8f0"/>
+  <rect x="834" y="301" width="390" height="10" rx="5" fill="#10b981"/>
+
+  <!-- Bar 2 -->
+  <text x="834" y="334" font-size="11.5" font-weight="600" fill="#1e293b">Dual Agents · safety_v1 (Zero Violations)</text>
+  <text x="1224" y="334" font-size="11.5" font-weight="700" fill="#059669" text-anchor="end">1.00</text>
+  <rect x="834" y="341" width="390" height="10" rx="5" fill="#e2e8f0"/>
+  <rect x="834" y="341" width="390" height="10" rx="5" fill="#10b981"/>
+
+  <!-- Bar 3 -->
+  <text x="834" y="374" font-size="11.5" font-weight="600" fill="#1e293b">Graph Agent · hallucination_v1 (PrimeKG)</text>
+  <text x="1224" y="374" font-size="11.5" font-weight="700" fill="#2563eb" text-anchor="end">0.67 – 1.00</text>
+  <rect x="834" y="381" width="390" height="10" rx="5" fill="#e2e8f0"/>
+  <rect x="834" y="381" width="345" height="10" rx="5" fill="#3b82f6"/>
+
+  <!-- Bar 4 -->
+  <text x="834" y="414" font-size="11.5" font-weight="600" fill="#1e293b">Orchestrator · hallucination_v1 (NCCN/KG)</text>
+  <text x="1224" y="414" font-size="11.5" font-weight="700" fill="#2563eb" text-anchor="end">0.76</text>
+  <rect x="834" y="421" width="390" height="10" rx="5" fill="#e2e8f0"/>
+  <rect x="834" y="421" width="296" height="10" rx="5" fill="#3b82f6"/>
+
+  <!-- Row 2 Right Panel Bottom: Dual Agent Trajectory & Governance Summary -->
+  <rect x="814" y="462" width="430" height="206" rx="10" fill="#ffffff" stroke="#e2e8f0" filter="url(#cardShadow)"/>
+  <text x="834" y="490" font-size="15" font-weight="700" fill="#0f172a">Deployed Agent &amp; FinOps Verification</text>
+
+  <rect x="834" y="504" width="188" height="68" rx="8" fill="#f5f3ff" stroke="#ddd6fe"/>
+  <text x="846" y="524" font-size="11" font-weight="700" fill="#6d28d9">Lead Orchestrator (Spec 14)</text>
+  <text x="846" y="542" font-size="11" fill="#334155">gemini-4-carbon · Global</text>
+  <text x="846" y="560" font-size="11" font-weight="700" fill="#059669">EvalRun: SUCCEEDED</text>
+
+  <rect x="1036" y="504" width="188" height="68" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="1048" y="524" font-size="11" font-weight="700" fill="#1d4ed8">Graph Worker (Spec 13)</text>
+  <text x="1048" y="542" font-size="11" fill="#334155">gemini-4-argon · 15 Algos</text>
+  <text x="1048" y="560" font-size="11" font-weight="700" fill="#059669">EvalRun: SUCCEEDED</text>
+
+  <rect x="834" y="584" width="390" height="68" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+  <text x="848" y="604" font-size="11.5" font-weight="700" fill="#166534">Cost, Cache &amp; Public Access Readiness</text>
+  <text x="848" y="622" font-size="11" fill="#334155">• Prompt / KV Prefix Caching (≥60% hit): ~45% input token savings</text>
+  <text x="848" y="640" font-size="11" fill="#334155">• Public Cloud Run A2UI + Gemini Enterprise Live · $0.03–$0.05/query (Prod)</text>
+
+  <!-- Footer -->
+  <text x="36" y="698" font-size="11" fill="#64748b">Project: cancer-coscientist-graphagents (us-east1 / us-central1) · Standards: DOC-01, DOC-02, DOC-03, DOC-08, DOC-09, Spec 13–16</text>
+  <text x="1244" y="698" font-size="11" fill="#64748b" text-anchor="end">docs/EVALS.md · 2026-11-30</text>
+</svg>
