@@ -1,4 +1,4 @@
-# GraphAgents Monorepo
+# Cancer Co-scientist Graph Agents Repo
 
 > **Enterprise Multi-Agent Architecture for Biomedical Graph Intelligence & Precision Oncology**
 
