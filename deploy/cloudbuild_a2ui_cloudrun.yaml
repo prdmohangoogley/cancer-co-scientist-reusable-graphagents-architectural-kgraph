@@ -1,13 +1,91 @@
+substitutions:
+  _GCP_PROJECT: "cancer-coscientist-graphagents"
+  _REGION: "us-east1"
+  _SERVICE_NAME: "co-scientist-a2ui-web"
+  _IMAGE_TAG: "latest"
+  _CANARY_PERCENT: "10"
+
 steps:
+  # 1. Automated CI Gate — Unit, Security, RAG, Loop & FinOps Tests
+  - name: 'python:3.11-slim'
+    id: 'run-ci-tests'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        pip install --no-cache-dir pytest pytest-asyncio pydantic fastapi sse-starlette pyjwt networkx httpx opentelemetry-api opentelemetry-sdk
+        pytest tests/unit/test_auth.py tests/unit/test_compliance_mapper.py \
+          tests/unit/test_model_guardrails.py tests/unit/test_resilience.py \
+          tests/unit/test_pii_scrubber.py tests/unit/test_hybrid_rag.py \
+          tests/unit/test_reasoning_loop.py tests/unit/test_model_optimizer.py \
+          tests/unit/test_cost_manager.py -v
+
+  # 2. Build Immutable Container Image (Pinned to Commit SHA / Tag)
   - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-a2ui-image'
     args:
       - 'build'
       - '-f'
       - 'apps/co-scientist/Dockerfile'
       - '-t'
-      - 'us-east1-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:latest'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:${_IMAGE_TAG}'
       - '.'
+
+  # 3. Push Image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-a2ui-image'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:${_IMAGE_TAG}'
+
+  # 4. Canary Deployment (10% -> Smoke Test -> 100%) with Automated Rollback
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk:slim'
+    id: 'canary-deploy-and-verify'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+        PREV_REV=$(gcloud run services describe "${_SERVICE_NAME}" \
+          --project="${_GCP_PROJECT}" --region="${_REGION}" \
+          --format="value(status.latestReadyRevisionName)" || echo "")
+        SHORT_TAG=$(echo "${_IMAGE_TAG}" | cut -c1-8)
+        NEW_REV="${_SERVICE_NAME}-${SHORT_TAG}"
+
+        gcloud run deploy "${_SERVICE_NAME}" \
+          --project="${_GCP_PROJECT}" \
+          --region="${_REGION}" \
+          --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:${_IMAGE_TAG}" \
+          --revision-suffix="${SHORT_TAG}" \
+          --no-traffic \
+          --tag="canary"
+
+        if [[ -n "${PREV_REV}" ]]; then
+          STABLE_PCT=$((100 - ${_CANARY_PERCENT}))
+          gcloud run services update-traffic "${_SERVICE_NAME}" \
+            --project="${_GCP_PROJECT}" --region="${_REGION}" \
+            --to-revisions="${NEW_REV}=${_CANARY_PERCENT},${PREV_REV}=${STABLE_PCT}"
+        fi
+
+        CANARY_URL=$(gcloud run services describe "${_SERVICE_NAME}" \
+          --project="${_GCP_PROJECT}" --region="${_REGION}" \
+          --format="value(status.traffic[?(@.tag=='canary')].url)")
+
+        if ! curl -fsS --retry 3 --retry-delay 5 "${CANARY_URL}/health"; then
+          echo "Canary health check failed! Triggering automated rollback to ${PREV_REV}..."
+          chmod +x deploy/scripts/rollback_cloud_run.sh
+          ./deploy/scripts/rollback_cloud_run.sh "${_GCP_PROJECT}" "${_REGION}" "${_SERVICE_NAME}" "${PREV_REV}"
+          exit 1
+        fi
+
+        gcloud run services update-traffic "${_SERVICE_NAME}" \
+          --project="${_GCP_PROJECT}" --region="${_REGION}" \
+          --to-revisions="${NEW_REV}=100"
+        echo "Promoted ${NEW_REV} to 100% traffic."
+
 images:
-  - 'us-east1-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:latest'
+  - '${_REGION}-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:${_IMAGE_TAG}'
+
 options:
   logging: CLOUD_LOGGING_ONLY

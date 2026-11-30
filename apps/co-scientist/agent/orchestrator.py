@@ -62,6 +62,9 @@ from .agent_engine_bridge import (
 )
 from .config import MODEL_REGISTRY, settings
 from .model_guardrails import model_armor_guardrail, validate_model_access
+from .cost_manager import ai_cost_tracker, semantic_response_cache, token_budget_controller
+from .model_optimizer import ModelSelectionRouter, KVPrefixCacheManager
+from .reasoning_loop import ReasoningLoopController
 
 # Compliance Mapper (Spec 16 / scope-06)
 try:
@@ -1364,6 +1367,30 @@ async def gea_schema_endpoint() -> Dict[str, Any]:
                 }
             }
         }
+    }
+
+
+@app.get("/api/v1/finops/summary")
+async def finops_summary_endpoint() -> Dict[str, Any]:
+    """Return live AI Cost Management & FinOps telemetry (Performance & Cost Rubric 3.1/3.2)."""
+    return {
+        "api_version": settings.api_version,
+        "models": {
+            "orchestrator": settings.orchestrator_model,
+            "graph_agent": settings.graph_agent_model,
+            "eval_judge": settings.eval_judge_model,
+            "embedding": settings.embedding_model,
+        },
+        "token_budget": {
+            "max_context_tokens": token_budget_controller.max_context_tokens,
+            "kv_cache_hit_target_pct": settings.kv_cache_hit_target_pct,
+        },
+        "semantic_response_cache": {
+            "hits": semantic_response_cache.hits,
+            "misses": semantic_response_cache.misses,
+            "hit_rate_pct": semantic_response_cache.hit_rate_pct(),
+        },
+        "cost_tracker": ai_cost_tracker.summary(),
     }
 
 

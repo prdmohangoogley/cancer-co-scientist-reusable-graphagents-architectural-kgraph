@@ -1,5 +1,7 @@
 # Detailed GCP Cost Worksheet: Cancer Co-Scientist & Reusable GraphAgents
 
+> **Runtime FinOps Implementation**: Enforced programmatically in [`apps/co-scientist/agent/cost_manager.py`](../apps/co-scientist/agent/cost_manager.py) (`TokenBudgetController`, `SemanticResponseCache`, `EmbeddingBatcher`, `AICostTracker`), [`apps/co-scientist/agent/model_optimizer.py`](../apps/co-scientist/agent/model_optimizer.py) (`ModelSelectionRouter`, `KVPrefixCacheManager`), and exposed live via `GET /api/v1/finops/summary` (verified by [`tests/unit/test_cost_manager.py`](../tests/unit/test_cost_manager.py) & [`tests/unit/test_model_optimizer.py`](../tests/unit/test_model_optimizer.py)).
+
 **Project ID**: `cancer-coscientist-graphagents` (`997471277090`)  
 **Inventory Snapshot Date**: `2026-11-30` (Verified directly against live GCP REST APIs)  
 **Primary Regions**: `us-east1` (Cloud Run, Vertex AI Agent Engine, Artifact Registry), `us-central1` (Cloud Spanner, BigQuery, GCE Staging VM), `global` (Gemini 4 endpoints, Cloud Armor)  

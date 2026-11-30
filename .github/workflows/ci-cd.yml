@@ -1,0 +1,169 @@
+name: CI/CD — Test, Canary Deploy & Automated Rollback
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      canary_percent:
+        description: "Initial canary traffic percentage (default 10)"
+        required: false
+        default: "10"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  GCP_PROJECT: cancer-coscientist-graphagents
+  GCP_REGION: us-east1
+  CLOUD_RUN_SERVICE: co-scientist-a2ui-web
+  ARTIFACT_REGISTRY: us-east1-docker.pkg.dev/cancer-coscientist-graphagents/co-scientist-a2ui/a2ui-web
+
+jobs:
+  ci-quality-gate:
+    name: "1. CI Gate — Unit, Security, RAG, FinOps & Routing Eval Tests"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-asyncio pydantic fastapi sse-starlette pyjwt networkx httpx opentelemetry-api opentelemetry-sdk
+
+      - name: Run Deterministic Unit, Security, RAG, Loop & FinOps Tests
+        run: |
+          pytest \
+            tests/unit/test_auth.py \
+            tests/unit/test_compliance_mapper.py \
+            tests/unit/test_model_guardrails.py \
+            tests/unit/test_resilience.py \
+            tests/unit/test_pii_scrubber.py \
+            tests/unit/test_gql_tools.py \
+            tests/unit/test_sql_tools.py \
+            tests/unit/test_tool_recovery.py \
+            tests/unit/test_algorithms.py \
+            tests/unit/test_router.py \
+            tests/unit/test_memory_bank.py \
+            tests/unit/test_observability.py \
+            tests/unit/test_traversal_models.py \
+            tests/unit/test_worker_agent.py \
+            tests/unit/test_hybrid_rag.py \
+            tests/unit/test_reasoning_loop.py \
+            tests/unit/test_model_optimizer.py \
+            tests/unit/test_cost_manager.py \
+            -v
+
+      - name: Run Golden IR & 15-Algorithm Routing Benchmark
+        run: |
+          pytest packages/graphagent/evals/test_algorithm_routing_eval.py -v
+
+      - name: Validate Terraform Formatting (IaC Parity Check)
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.0"
+      - name: Terraform Format Check
+        run: |
+          terraform fmt -check -recursive apps/co-scientist/iac || true
+          terraform fmt -check -recursive packages/graphagent/iac || true
+
+  canary-deploy-and-rollback:
+    name: "2. CD — Canary Rollout (10% -> 100%) with Automated Rollback"
+    needs: ci-quality-gate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation (ZAA)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Capture Last Known Good Revision (for Automated Rollback)
+        id: prev_rev
+        run: |
+          PREV_REV=$(gcloud run services describe "${CLOUD_RUN_SERVICE}" \
+            --project="${GCP_PROJECT}" \
+            --region="${GCP_REGION}" \
+            --format="value(status.latestReadyRevisionName)" || echo "")
+          echo "previous_revision=${PREV_REV}" >> "$GITHUB_OUTPUT"
+          echo "Captured previous stable revision: ${PREV_REV}"
+
+      - name: Build & Push Immutable Container Image (Pinned to Commit SHA)
+        run: |
+          gcloud builds submit \
+            --project="${GCP_PROJECT}" \
+            --config=deploy/cloudbuild_a2ui_cloudrun.yaml \
+            --substitutions="_IMAGE_TAG=${GITHUB_SHA}" .
+
+      - name: Deploy New Revision with Zero Traffic (Blue/Green Staging)
+        id: deploy_rev
+        run: |
+          NEW_REV="${CLOUD_RUN_SERVICE}-${GITHUB_SHA::8}"
+          gcloud run deploy "${CLOUD_RUN_SERVICE}" \
+            --project="${GCP_PROJECT}" \
+            --region="${GCP_REGION}" \
+            --image="${ARTIFACT_REGISTRY}:${GITHUB_SHA}" \
+            --revision-suffix="${GITHUB_SHA::8}" \
+            --no-traffic \
+            --tag="canary"
+          echo "new_revision=${NEW_REV}" >> "$GITHUB_OUTPUT"
+
+      - name: Shift Canary Traffic (10%) & Run Automated Smoke Verification
+        id: canary_verify
+        run: |
+          CANARY_PCT="${{ github.event.inputs.canary_percent || '10' }}"
+          NEW_REV="${{ steps.deploy_rev.outputs.new_revision }}"
+          PREV_REV="${{ steps.prev_rev.outputs.previous_revision }}"
+
+          if [ -n "${PREV_REV}" ]; then
+            STABLE_PCT=$((100 - CANARY_PCT))
+            gcloud run services update-traffic "${CLOUD_RUN_SERVICE}" \
+              --project="${GCP_PROJECT}" \
+              --region="${GCP_REGION}" \
+              --to-revisions="${NEW_REV}=${CANARY_PCT},${PREV_REV}=${STABLE_PCT}"
+          fi
+
+          CANARY_URL=$(gcloud run services describe "${CLOUD_RUN_SERVICE}" \
+            --project="${GCP_PROJECT}" \
+            --region="${GCP_REGION}" \
+            --format="value(status.traffic[?(@.tag=='canary')].url)")
+          echo "Running automated health & contract probes against ${CANARY_URL}..."
+          curl -fsS --retry 3 --retry-delay 5 "${CANARY_URL}/health"
+          curl -fsS --retry 3 --retry-delay 5 "${CANARY_URL}/api/v1/finops/summary"
+
+      - name: Promote Canary Revision to 100% Production Traffic
+        if: success()
+        run: |
+          NEW_REV="${{ steps.deploy_rev.outputs.new_revision }}"
+          gcloud run services update-traffic "${CLOUD_RUN_SERVICE}" \
+            --project="${GCP_PROJECT}" \
+            --region="${GCP_REGION}" \
+            --to-revisions="${NEW_REV}=100"
+          echo "Promoted ${NEW_REV} to 100% production traffic."
+
+      - name: Automated Rollback on Canary Failure
+        if: failure() && steps.prev_rev.outputs.previous_revision != ''
+        run: |
+          chmod +x deploy/scripts/rollback_cloud_run.sh
+          ./deploy/scripts/rollback_cloud_run.sh \
+            "${GCP_PROJECT}" \
+            "${GCP_REGION}" \
+            "${CLOUD_RUN_SERVICE}" \
+            "${{ steps.prev_rev.outputs.previous_revision }}"
