@@ -73,76 +73,48 @@ The Cloud Run service `cancer-co-scientist-a2ui` (`https://cancer-co-scientist-a
 
 ### 4.1 End-to-End System Architecture Topology
 
+![Compact System Architecture](./images/architecture-compact.svg)
+
+<details>
+<summary>View Editable Compact Mermaid Diagram</summary>
+
 ```mermaid
-graph TD
-    subgraph Client_Tier["1. Presentation & Enterprise Entrypoints"]
-        Browser["Browser / Lit A2UI Web Client"]
-        GEApp["Gemini Enterprise App (Agent Registry)"]
+flowchart LR
+    subgraph C["1. Clients & Edge"]
+        UI["A2UI Web Client<br/>(Public Override)"] --> WAF["GFE + Cloud Armor<br/>(TLS 1.3 · 60 RPM)"]
+        GE["Gemini Enterprise<br/>(Agent Registry)"]
     end
 
-    subgraph Edge_Security["2. Edge Security & Transport (DOC-02)"]
-        GFE["Google Frontend (TLS 1.3 / Anycast)"]
-        Armor["Cloud Armor WAF (OWASP CRS + 60 RPM)"]
+    subgraph R["2. Cloud Run (us-east1)"]
+        API["cancer-co-scientist-a2ui<br/>(FastAPI · ZAA SA)"]
+        SEC["Model Armor · HITL<br/>PIIScrubber · Spec 16"]
+        API --- SEC
     end
 
-    subgraph CloudRun_Tier["3. Cloud Run A2UI & API Bridge (us-east1)"]
-        FastAPI["FastAPI Orchestrator & A2UI Server [orchestrator.py]"]
-        Guardrails["Model Armor & Allow-List [model_guardrails.py]"]
-        Config["RuntimeSettings & MODEL_REGISTRY [config.py]"]
-        HITL["HITL Approval Manager [hitl.py]"]
-        Bridge["Agent Engine Bridge + CircuitBreaker [agent_engine_bridge.py]"]
-        Compliance["Compliance Mapper & Cloud Logging Trigger [mapper.py]"]
+    subgraph A["3. Vertex AI Agent Engine"]
+        LEAD["Lead Orchestrator<br/>(gemini-4-carbon)"]
+        WORK["Graph Agent Worker<br/>(gemini-4-argon · 15 Algos)"]
+        MEM["Memory Bank &<br/>GEA Monitors"]
+        LEAD <-->|A2A| WORK
+        LEAD --- MEM
     end
 
-    subgraph GEA_Tier["4. Vertex AI Agent Engine (us-east1, Global Gemini 4)"]
-        LeadAgent["cancer-co-scientist-lead-orchestrator (gemini-4-carbon)"]
-        GraphAgent["cancer-co-scientist-graph-agent (gemini-4-argon)"]
-        MemBank["Vertex AI Memory Bank (DOC-08)"]
+    subgraph D["4. Data & Governance"]
+        SP["Spanner Graph<br/>(PrimeKGGraph)"]
+        BQ["BigQuery<br/>(Analytics/Embeddings)"]
+        GCS["GCS OKF Lake &<br/>Secret Manager"]
+        MCP["Arch Guidelines<br/>FastMCP Server"]
     end
 
-    subgraph Worker_Package["5. Reusable Worker Tier (packages/graphagent)"]
-        AlgoRouter["15-Algorithm Router [algorithm_router.py]"]
-        GQL["Parameterized ISO GQL Tools [gql_tools.py]"]
-        SQL["BigQuery SQL Tools [sql_tools.py]"]
-        Scrubber["HIPAA PIIScrubber [pii_scrubber.py]"]
-    end
-
-    subgraph Data_Tier["6. Enterprise Data, Secrets & Observability"]
-        Spanner["Cloud Spanner Graph (primekg-instance-prod)"]
-        BQ["BigQuery (primekg_analytics_prod)"]
-        GCS["GCS OKF Data Lake & Staging Buckets"]
-        SecretMgr["Secret Manager (jwt-secret-key)"]
-        Obs["Cloud Trace (OTel) + Cloud Logging + GEA Monitors"]
-        MCP["Arch Guidelines FastMCP Server"]
-    end
-
-    Browser -->|HTTPS / SSE / A2UI JSON| GFE
-    GFE --> Armor --> FastAPI
-    GEApp -->|Vertex AI Agent Engine API| LeadAgent
-    GEApp -->|Vertex AI Agent Engine API| GraphAgent
-
-    FastAPI --> Guardrails
-    FastAPI --> Config
-    FastAPI --> HITL
-    FastAPI --> Compliance
-    FastAPI --> Bridge
-    FastAPI <-->|Pattern Validation| MCP
-    FastAPI -->|JWT Key| SecretMgr
-
-    Bridge -->|A2A / Reasoning Engine Query| LeadAgent
-    Bridge -->|Direct Worker Query| GraphAgent
-    LeadAgent <-->|A2A Delegation| GraphAgent
-    LeadAgent <--> MemBank
-
-    GraphAgent --> AlgoRouter
-    AlgoRouter --> GQL --> Spanner
-    AlgoRouter --> SQL --> BQ
-    GCS --> Spanner
-    GCS --> BQ
-
-    FastAPI --> Scrubber --> Obs
-    Compliance -->|cloud_logging_trigger| Obs
+    WAF --> API --> LEAD
+    GE --> LEAD
+    WORK --> SP
+    WORK --> BQ
+    GCS --> SP
+    API <--> MCP
 ```
+
+</details>
 
 ### 4.2 End-to-End Request, Model Armor, A2UI & HITL Sequence Diagram
 

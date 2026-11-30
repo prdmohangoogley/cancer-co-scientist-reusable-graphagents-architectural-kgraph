@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" width="880" height="410" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="880" height="410" rx="12" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="20" y="28" font-size="14" font-weight="700" fill="#0f172a">Cancer Co-Scientist &amp; Reusable GraphAgents — Compact Architecture</text>
+  <text x="860" y="28" font-size="10.5" fill="#475569" text-anchor="end">cancer-coscientist-graphagents (us-east1 / us-central1)</text>
+
+  <!-- Column 1: Clients & Edge -->
+  <rect x="16" y="44" width="166" height="278" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="26" y="62" font-size="10.5" font-weight="700" fill="#1d4ed8">1. CLIENTS &amp; EDGE</text>
+
+  <rect x="26" y="74" width="146" height="54" rx="6" fill="#ffffff" stroke="#3b82f6" filter="url(#shadow)"/>
+  <text x="99" y="94" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">A2UI Web Client</text>
+  <text x="99" y="109" font-size="9.5" fill="#475569" text-anchor="middle">Lit Renderer · Zero-XSS JSON</text>
+  <text x="99" y="121" font-size="9" fill="#2563eb" text-anchor="middle">Public (Google Override)</text>
+
+  <rect x="26" y="146" width="146" height="44" rx="6" fill="#ffffff" stroke="#60a5fa" filter="url(#shadow)"/>
+  <text x="99" y="165" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">GFE + Cloud Armor WAF</text>
+  <text x="99" y="180" font-size="9" fill="#475569" text-anchor="middle">TLS 1.3 · OWASP CRS · 60 RPM</text>
+
+  <rect x="26" y="216" width="146" height="58" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="99" y="237" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Gemini Enterprise</text>
+  <text x="99" y="252" font-size="9.5" fill="#475569" text-anchor="middle">Agent Registry Federation</text>
+  <text x="99" y="265" font-size="9" fill="#2563eb" text-anchor="middle">Direct GEA Query Path</text>
+
+  <!-- Column 2: Cloud Run A2UI & Guardrails -->
+  <rect x="202" y="44" width="206" height="278" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1"/>
+  <text x="212" y="62" font-size="10.5" font-weight="700" fill="#15803d">2. CLOUD RUN (us-east1)</text>
+
+  <rect x="212" y="74" width="186" height="54" rx="6" fill="#ffffff" stroke="#22c55e" filter="url(#shadow)"/>
+  <text x="305" y="93" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">cancer-co-scientist-a2ui</text>
+  <text x="305" y="107" font-size="9.5" fill="#475569" text-anchor="middle">FastAPI · /api/v1/* · Scale-to-Zero</text>
+  <text x="305" y="120" font-size="9" fill="#15803d" text-anchor="middle">Non-Root 10001 · ZAA SA</text>
+
+  <rect x="212" y="138" width="186" height="44" rx="6" fill="#ffffff" stroke="#4ade80" filter="url(#shadow)"/>
+  <text x="305" y="156" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">Model Armor &amp; Config</text>
+  <text x="305" y="171" font-size="9" fill="#475569" text-anchor="middle">Allow-List · Fail-Closed · RuntimeSettings</text>
+
+  <rect x="212" y="192" width="186" height="44" rx="6" fill="#ffffff" stroke="#4ade80" filter="url(#shadow)"/>
+  <text x="305" y="210" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">HITL &amp; CircuitBreaker</text>
+  <text x="305" y="225" font-size="9" fill="#475569" text-anchor="middle">Clinical Approval Gate · Retry/Timeouts</text>
+
+  <rect x="212" y="246" width="186" height="64" rx="6" fill="#ffffff" stroke="#16a34a" filter="url(#shadow)"/>
+  <text x="305" y="264" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">Compliance &amp; Scrubbing</text>
+  <text x="305" y="278" font-size="9" fill="#475569" text-anchor="middle">Spec 16: HIPAA · PCI-DSS 4.0 · FedRAMP</text>
+  <text x="305" y="291" font-size="9" fill="#475569" text-anchor="middle">PIIScrubber · SHA-256 Attestation</text>
+  <text x="305" y="303" font-size="8.5" fill="#15803d" text-anchor="middle">/api/v1/compliance/attestation</text>
+
+  <!-- Column 3: Vertex AI Agent Engine -->
+  <rect x="428" y="44" width="214" height="278" rx="8" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1"/>
+  <text x="438" y="62" font-size="10.5" font-weight="700" fill="#7e22ce">3. VERTEX AI AGENT ENGINE</text>
+
+  <rect x="438" y="74" width="194" height="66" rx="6" fill="#ffffff" stroke="#a855f7" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="535" y="94" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Lead Orchestrator Agent</text>
+  <text x="535" y="109" font-size="9.5" fill="#7e22ce" text-anchor="middle">gemini-4-carbon (Decoder · Global)</text>
+  <text x="535" y="123" font-size="9" fill="#475569" text-anchor="middle">Intent Routing · A2A · A2UI Assembly</text>
+  <text x="535" y="134" font-size="8.5" fill="#64748b" text-anchor="middle">reasoningEngines/2344606291650936832</text>
+
+  <rect x="438" y="156" width="194" height="72" rx="6" fill="#ffffff" stroke="#a855f7" stroke-width="1.3" filter="url(#shadow)"/>
+  <text x="535" y="176" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Graph Agent Worker</text>
+  <text x="535" y="191" font-size="9.5" fill="#7e22ce" text-anchor="middle">gemini-4-argon (Decoder · Global)</text>
+  <text x="535" y="205" font-size="9" fill="#475569" text-anchor="middle">15-Algorithm Router · ISO GQL · SQL</text>
+  <text x="535" y="219" font-size="8.5" fill="#64748b" text-anchor="middle">reasoningEngines/4976960273848991744</text>
+
+  <rect x="438" y="244" width="194" height="66" rx="6" fill="#ffffff" stroke="#c084fc" filter="url(#shadow)"/>
+  <text x="535" y="264" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">Memory Bank &amp; Eval Bench</text>
+  <text x="535" y="279" font-size="9" fill="#475569" text-anchor="middle">DOC-08 Sessions · text-embedding-005</text>
+  <text x="535" y="293" font-size="9" fill="#475569" text-anchor="middle">GEA Experiments · Online Monitors</text>
+
+  <!-- Column 4: Data & Storage -->
+  <rect x="662" y="44" width="202" height="278" rx="8" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="672" y="62" font-size="10.5" font-weight="700" fill="#c2410c">4. DATA &amp; GOVERNANCE</text>
+
+  <rect x="672" y="74" width="182" height="58" rx="6" fill="#ffffff" stroke="#f97316" filter="url(#shadow)"/>
+  <text x="763" y="94" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">Cloud Spanner Graph</text>
+  <text x="763" y="109" font-size="9.5" fill="#475569" text-anchor="middle">PrimeKGGraph · Enterprise (100 PU)</text>
+  <text x="763" y="122" font-size="9" fill="#c2410c" text-anchor="middle">Parameterized ISO GQL (1–4 hops)</text>
+
+  <rect x="672" y="144" width="182" height="52" rx="6" fill="#ffffff" stroke="#fb923c" filter="url(#shadow)"/>
+  <text x="763" y="164" font-size="11" font-weight="600" fill="#0f172a" text-anchor="middle">BigQuery Analytics</text>
+  <text x="763" y="179" font-size="9.5" fill="#475569" text-anchor="middle">primekg_analytics_prod · Embeddings</text>
+
+  <rect x="672" y="208" width="182" height="46" rx="6" fill="#ffffff" stroke="#fb923c" filter="url(#shadow)"/>
+  <text x="763" y="227" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">GCS OKF Data Lake</text>
+  <text x="763" y="242" font-size="9" fill="#475569" text-anchor="middle">PrimeKG Staging · Agent Artifacts</text>
+
+  <rect x="672" y="266" width="182" height="44" rx="6" fill="#ffffff" stroke="#ea580c" filter="url(#shadow)"/>
+  <text x="763" y="284" font-size="10.5" font-weight="600" fill="#0f172a" text-anchor="middle">Arch Guidelines MCP</text>
+  <text x="763" y="299" font-size="9" fill="#475569" text-anchor="middle">OKF v0.2 · WAF · FDE Rubric Audits</text>
+
+  <!-- Bottom Cross-Cutting Bar -->
+  <rect x="16" y="336" width="848" height="58" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="30" y="355" font-size="10.5" font-weight="700" fill="#334155">CROSS-CUTTING SECURITY, OBSERVABILITY &amp; OPS</text>
+  <text x="30" y="373" font-size="9.5" fill="#475569">• Secret Manager (jwt-secret-key)   • OpenTelemetry Cloud Trace (X-Cloud-Trace-Context)   • Cloud Logging (co-scientist-compliance trigger)</text>
+  <text x="30" y="387" font-size="9.5" fill="#475569">• Terraform IaC + Cloud Build CI/CD   • 98 Unit Tests + Trajectory Evals   • 7/7 Engineering Rubrics PASS</text>
+
+  <!-- Connectors -->
+  <line x1="99" y1="128" x2="99" y2="144" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <path d="M 172 168 L 210 102" fill="none" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <path d="M 172 245 C 260 245, 390 112, 436 112" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#arrow)"/>
+  <line x1="398" y1="102" x2="436" y2="102" stroke="#475569" stroke-width="1.4" marker-end="url(#arrow)"/>
+  <line x1="535" y1="140" x2="535" y2="154" stroke="#7e22ce" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <line x1="632" y1="184" x2="670" y2="106" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow)"/>
+  <line x1="632" y1="194" x2="670" y2="170" stroke="#475569" stroke-width="1.3" marker-end="url(#arrow)"/>
+</svg>
