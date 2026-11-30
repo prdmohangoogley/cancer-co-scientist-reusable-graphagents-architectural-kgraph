@@ -70,7 +70,34 @@ Every row below reflects a live resource verified in `cancer-coscientist-graphag
 
 ---
 
-## 4. Actionable FinOps Cost Optimizations (Ranked by Impact)
+## 4. How Prompt Caching (KV Prefix Context Caching) Saves Costs
+
+Both deployed Gemini 4 models (`gemini-4-carbon` Lead Orchestrator and `gemini-4-argon` Graph Agent Worker) have `supports_kv_prefix_cache: true` configured in [`apps/co-scientist/agent/config.py`](../apps/co-scientist/agent/config.py) with an operational SLA target of **`>= 60%` cached input tokens** (`kv_cache_hit_target_pct = 60.0`) and continuous `llm.tokens.cached` telemetry ([`specs/README.md`](../specs/README.md)).
+
+### 4.1 What Gets Cached in the Static Prompt Prefix
+To maximize cache hit rates across multi-turn clinical sessions, prompts are structured with an immutable **static prefix** followed by dynamic turn content:
+1. **System Role & Clinical Guardrails** (~650 tokens): Precision oncology reasoning instructions, HITL trigger criteria, and HIPAA/Model Armor rules.
+2. **A2UI Declarative Component Catalog** (`apps/co-scientist/a2ui/catalog.json`, ~900 tokens): Strict JSON schemas for `InsightCard`, `KnowledgeGraphView`, `InteractiveGraphExplorer`, `DrugRepurposingTable`, and `ConfirmationDialog`.
+3. **PrimeKG Ontology & 15-Algorithm Tool Definitions** (~850–1,250 tokens): Parameterized ISO GQL/SQL tool docstrings and `RECOVERABLE_ERROR` contracts.
+4. **Total Reusable Prefix**: **~2,400–2,800 tokens/turn** (~60–70% of the ~4,000 input tokens per Lead Orchestrator turn).
+
+### 4.2 Quantified Monthly & Annual Savings (Uncached vs. Prompt Caching + Tiered Routing)
+
+Vertex AI Context / KV Prefix Caching discounts cached input tokens by **75%** (i.e., `0.25×` base input price). At our **60% cache hit SLA**, effective input-token cost drops by **45%** (`60% × 75%`). Combined with **Tiered Model Routing** (offloading worker tool calls from `gemini-4-carbon` to `gemini-4-argon`), total LLM token spend drops by **~48–55%**:
+
+| Monthly Query Volume | Uncached Flagship Only (0% Cache, All `gemini-4-carbon`) | With Tiered Routing Only (`argon` + `carbon`, 0% Cache) | **With Prompt Caching (60% Hit) + Tiered Routing (Deployed)** | **Prompt Caching Savings / Mo** | **Total Combined Savings / Yr** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Pilot (1,000 q/mo)** | `$42 – $76` | `$31 – $56` | **`$20 – $38`** | **`$11 – $18 / mo` (~35%)** | **`$264 – $456 / yr`** |
+| **Production (10,000 q/mo)** | `$360 – $650` | `$255 – $440` | **`$160 – $285`** | **`$95 – $155 / mo` (~36%)** | **`$2,400 – $4,380 / yr`** |
+| **Enterprise (50,000 q/mo)** | `$1,800 – $3,250` | `$1,275 – $2,200` | **`$800 – $1,425`** | **`$475 – $775 / mo` (~36%)** | **`$12,000 – $21,900 / yr`** |
+
+### 4.3 Latency & Guardrail Benefits of Prompt Caching
+- **30–50% Faster Time-to-First-Token (TTFT)**: Reusing precomputed KV attention tensors for the ~2.4k-token static prefix eliminates redundant prefill compute on every turn, helping maintain our `< 1,500 ms` p99 retrieval & synthesis SLA.
+- **Bounded Context Growth**: `RuntimeSettings.max_context_token_budget = 32,000` and bounded ISO GQL depth (`[1, 4]`) prevent unbounded prompt inflation that would otherwise erode cache efficiency.
+
+---
+
+## 5. Actionable FinOps Cost Optimizations (Ranked by Impact)
 
 1. **Stop `primekg-staging-runner-prod` (`e2-standard-2`) When Idle — Saves `$48.92 / month` (~33% of current bill)**
    - The VM in `us-central1-a` is currently `RUNNING` 24/7 even though PrimeKG staging is complete. Stop it (or attach a Cloud Scheduler / Instance Schedule) and only start it for periodic PrimeKG refreshes.
@@ -87,7 +114,7 @@ Every row below reflects a live resource verified in `cancer-coscientist-graphag
 
 ---
 
-## 5. Assumptions & Pricing Notes
+## 6. Assumptions & Pricing Notes
 - **Pricing Basis**: Public Google Cloud on-demand list rates (`us-central1` / `us-east1`). Internal Google Cloud billing accounts or enterprise agreements may reflect lower effective rates.
 - **Gemini 4 Token Estimates**: Modeled using tiered flagship (`gemini-4-carbon`) vs. lightweight (`gemini-4-argon`) pricing with an average `60%` KV prefix context cache hit rate (`RuntimeSettings.kv_cache_hit_target_pct`). Actual token spend scales linearly with prompt length, multi-turn Memory Bank context, and GEA evaluation suite frequency.
 - **Cloud Armor**: Currently provisioned as a standalone security policy (`cancer-co-scientist-armor-prod`, 3 rules = `$8/mo`). Request-based charges (`$0.75 / 1M requests`) apply only when attached to an External Application Load Balancer backend.

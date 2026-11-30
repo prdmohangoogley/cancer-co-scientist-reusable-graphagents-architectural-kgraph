@@ -72,7 +72,7 @@ Cloud Run scales to zero (`min_instance_count = 0`, `max_instance_count = 10` in
 
 ### Q4.2: How do you manage AI token costs and inference latency?
 1. **Tiered Model Routing**: Fast, lower-cost `gemini-4-argon` executes Graph Agent tool calls while `gemini-4-carbon` handles final Lead Orchestrator clinical synthesis.
-2. **Bounded Traversals & Context Budgets**: ISO GQL depth is strictly capped at `[1, 4]` hops, and `RuntimeSettings` ([config.py](../apps/co-scientist/agent/config.py)) tracks `max_context_token_budget` (`32,000`) and a `>= 60%` KV prefix context cache hit target.
+2. **Bounded Traversals, Prompt Caching & Context Budgets**: ISO GQL depth is strictly capped at `[1, 4]` hops, and `RuntimeSettings` ([config.py](../apps/co-scientist/agent/config.py)) tracks `max_context_token_budget` (`32,000`) and a `>= 60%` KV prefix context cache hit target—cutting input token spend by ~45% (see quantified before/after savings in [COST_WORKSHEET.md §4](./COST_WORKSHEET.md#4-how-prompt-caching-kv-prefix-context-caching-saves-costs)).
 
 ---
 
