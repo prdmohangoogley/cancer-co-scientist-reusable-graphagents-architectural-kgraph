@@ -32,7 +32,7 @@ class CancerCoScientistReasoningEngine:
     and 15-algorithm Graph Engine.
     """
 
-    def __init__(self, model_name: str = "gemini-1.5-pro") -> None:
+    def __init__(self, model_name: str = "gemini-4-carbon") -> None:
         self.model_name = model_name
         self.orchestrator: Optional[CancerCoScientistOrchestrator] = None
 

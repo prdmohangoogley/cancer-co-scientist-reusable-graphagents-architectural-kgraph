@@ -39,9 +39,9 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pytest-asyncio pydantic fastapi sse-starlette pyjwt networkx httpx opentelemetry-api opentelemetry-sdk
+          pip install pytest pytest-asyncio pydantic fastapi sse-starlette pyjwt networkx httpx opentelemetry-api opentelemetry-sdk google-adk google-genai
 
-      - name: Run Deterministic Unit, Security, RAG, Loop & FinOps Tests
+      - name: Run Deterministic Unit, Security, ADK, RAG, Loop & FinOps Tests
         run: |
           pytest \
             tests/unit/test_auth.py \
@@ -62,6 +62,7 @@ jobs:
             tests/unit/test_reasoning_loop.py \
             tests/unit/test_model_optimizer.py \
             tests/unit/test_cost_manager.py \
+            tests/unit/test_adk_agents.py \
             -v
 
       - name: Run Golden IR & 15-Algorithm Routing Benchmark
@@ -74,8 +75,8 @@ jobs:
           terraform_version: "1.9.0"
       - name: Terraform Format Check
         run: |
-          terraform fmt -check -recursive apps/co-scientist/iac || true
-          terraform fmt -check -recursive packages/graphagent/iac || true
+          terraform fmt -check -recursive apps/co-scientist/iac
+          terraform fmt -check -recursive packages/graphagent/iac
 
   canary-deploy-and-rollback:
     name: "2. CD — Canary Rollout (10% -> 100%) with Automated Rollback"

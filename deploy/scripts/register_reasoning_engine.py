@@ -34,7 +34,7 @@ def register_agent(project_id: str, location: str, staging_bucket: str) -> None:
 
         print("Packaging and deploying CancerCoScientistReasoningEngine to Vertex AI Agent Engine...")
         engine = aiplatform.ReasoningEngine.create(
-            CancerCoScientistReasoningEngine(model_name="gemini-1.5-pro"),
+            CancerCoScientistReasoningEngine(model_name="gemini-4-carbon"),
             requirements=[
                 "google-cloud-aiplatform>=1.50.0",
                 "google-cloud-spanner>=3.40.0",

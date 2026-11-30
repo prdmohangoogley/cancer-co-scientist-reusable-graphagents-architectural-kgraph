@@ -52,7 +52,7 @@ class CancerCoScientistGraphAgent:
 
     def __init__(
         self,
-        model_name: str = "gemini-1.5-pro",
+        model_name: str = "gemini-4-argon",
         project: str = "cancer-coscientist-graphagents",
         location: str = "us-east1",
         use_mock: bool = False,

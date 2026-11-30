@@ -60,10 +60,28 @@ from .agent_engine_bridge import (
     invoke_live_agent_engine,
     synthesize_a2ui_from_agent_engine,
 )
+from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
+from google.adk.agents.context_cache_config import ContextCacheConfig
+from google.adk.apps import App
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+
+from .adk_agents import (
+    ADKRuntimeBundle,
+    ClinicalSynthesisSchema,
+    build_adk_runtime,
+    run_adk_orchestrator,
+    search_oncology_literature_rag_tool,
+)
 from .config import MODEL_REGISTRY, settings
 from .model_guardrails import model_armor_guardrail, validate_model_access
 from .cost_manager import ai_cost_tracker, semantic_response_cache, token_budget_controller
-from .model_optimizer import ModelSelectionRouter, KVPrefixCacheManager
+from .model_optimizer import (
+    KVPrefixCacheManager,
+    ModelSelectionRouter,
+    StructuredOutputEnforcer,
+    TaskComplexity,
+)
 from .reasoning_loop import ReasoningLoopController
 
 # Compliance Mapper (Spec 16 / scope-06)
@@ -260,14 +278,22 @@ class CancerCoScientistOrchestrator:
     def __init__(self, use_mock: bool = False) -> None:
         self.mcp_client = GuidelinesMCPClient(use_mock=use_mock)
         self.router = IntentRouter()
-        self.worker = PrimeKGWorkerAgent() if PrimeKGWorkerAgent else None
-        self.algorithm_engine = GraphAlgorithmEngine(use_mock=True) if GraphAlgorithmEngine else None
-        self.memory_bank = MemoryBankEngine(use_mock=True)
+        self.worker = PrimeKGWorkerAgent(use_mock=use_mock) if PrimeKGWorkerAgent else None
+        self.algorithm_engine = GraphAlgorithmEngine(use_mock=use_mock) if GraphAlgorithmEngine else None
+        self.memory_bank = MemoryBankEngine(use_mock=use_mock)
         self.telemetry = TelemetryCollector()
         self.vis_agent = GraphVisualizationAgent()
+        self.model_router = ModelSelectionRouter()
+        self.kv_cache_manager = KVPrefixCacheManager(default_ttl_seconds=3600)
+        self.structured_enforcer = StructuredOutputEnforcer(ClinicalSynthesisSchema, max_repairs=1)
+        self.reasoning_loop = ReasoningLoopController(
+            max_iterations=settings.max_reasoning_iterations,
+            sla_budget_ms=settings.p99_latency_slo_ms,
+        )
+        self.adk_runtime: ADKRuntimeBundle = build_adk_runtime()
         self.gea_resource_id = os.getenv(
             "GEA_REASONING_ENGINE_RESOURCE",
-            "projects/997471277090/locations/us-east1/reasoningEngines/7288443777713176576",
+            "projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832",
         )
         self.use_gea = os.getenv("USE_GEA_AGENT_ENGINE", "true").lower() in ("true", "1", "yes")
         self._gea_engine = None
@@ -969,42 +995,157 @@ async def chat_endpoint(
     request: UserChatRequest,
     current_user: UserProfile = Depends(get_current_user),
 ) -> Dict[str, Any]:
-    """Process user clinical query via live deployed Vertex AI Agent Engine and emit declarative A2UI payload."""
+    """Process user clinical query via Google ADK Runner / Vertex AI Agent Engine with FinOps & RAG grounding."""
     try:
+        # 1. Model Armor fail-closed input inspection
+        armor_in = model_armor_guardrail.inspect_input(request.query)
+        if not armor_in.allowed:
+            raise HTTPException(status_code=400, detail=armor_in.blocked_reason)
+        sanitized_query = armor_in.sanitized_text
+
         session_id = request.session_id or f"sess_{uuid.uuid4().hex[:12]}"
+        user_id = current_user.email or current_user.username or "clinician_ui"
+
+        # 2. Dynamic model selection & FinOps budget-aware routing (Argon / Carbon)
+        model_decision = orchestrator.model_router.select_model(
+            complexity=(
+                TaskComplexity.STRUCTURED_WORKER
+                if request.agent_key == "graph_agent"
+                else TaskComplexity.COMPLEX_SYNTHESIS
+            ),
+            cost_constrained=ai_cost_tracker.should_downgrade_model(),
+        )
+        chosen_model = model_decision.model_id
+
+        # 3. Semantic response cache check (eliminates redundant LLM calls)
+        cached_payload = semantic_response_cache.get(sanitized_query, chosen_model)
+        if cached_payload is not None:
+            return {**cached_payload, "cache_hit": True, "selected_model": chosen_model}
+
+        # 4. Enforce TokenBudgetController & register KV prefix cache handle
+        prior_msgs = [
+            {"role": m.role, "content": m.content}
+            for m in orchestrator.memory_bank.get_messages(session_id)
+        ] if hasattr(orchestrator.memory_bank, "get_messages") else []
+        token_budget_controller.compact_messages(
+            [{"role": "system", "content": orchestrator.adk_runtime.clinical_synthesizer_agent.instruction}]
+            + prior_msgs
+            + [{"role": "user", "content": sanitized_query}]
+        )
+        kv_entry = orchestrator.kv_cache_manager.get_or_register_prefix(
+            chosen_model,
+            str(orchestrator.adk_runtime.clinical_synthesizer_agent.instruction),
+        )
+
+        # 5. Live RAG grounding evidence (Vertex AI text-embedding-005 + BM25 + RRF)
+        rag_evidence = search_oncology_literature_rag_tool(sanitized_query, top_k=3)
+
+        # 6. Execute via live Vertex AI Agent Engine (ADK deployed) or local Google ADK Runner
         if request.use_live_agent_engine and LIVE_AGENT_ENGINE_ENABLED:
             ae_result = await invoke_live_agent_engine(
-                query=request.query,
-                user_id=current_user.email or current_user.username or "clinician_ui",
+                query=sanitized_query,
+                user_id=user_id,
                 agent_key=request.agent_key,
             )
             if ae_result.error is None:
                 usage = ae_result.usage_metadata
+                prompt_tok = int(usage.get("prompt_token_count", 0) or 0)
+                comp_tok = int(usage.get("candidates_token_count", 0) or 0) + int(
+                    usage.get("thoughts_token_count", 0) or 0
+                )
+                cached_tok = int(
+                    usage.get("cached_content_token_count", 0)
+                    or usage.get("cached_tokens", 0)
+                    or 0
+                )
+                ai_cost_tracker.record_usage(
+                    model_id=chosen_model,
+                    prompt_tokens=prompt_tok,
+                    completion_tokens=comp_tok,
+                    cached_tokens=cached_tok,
+                )
                 orchestrator.telemetry.record_request(
                     latency_ms=ae_result.latency_ms,
-                    prompt_tokens=usage.get("prompt_token_count", 0),
-                    completion_tokens=usage.get("candidates_token_count", 0)
-                    + usage.get("thoughts_token_count", 0),
-                    cached_tokens=0,
+                    prompt_tokens=prompt_tok,
+                    completion_tokens=comp_tok,
+                    cached_tokens=cached_tok,
                     algo_confidence=0.96,
                 )
-                return synthesize_a2ui_from_agent_engine(
+                payload = synthesize_a2ui_from_agent_engine(
                     ae_result=ae_result,
-                    query=request.query,
+                    query=sanitized_query,
                     session_id=session_id,
                     vis_agent=orchestrator.vis_agent,
                     clinical_approval_manager=clinical_approval_manager,
                 )
+                payload["rag_grounding"] = rag_evidence
+                payload["finops"] = {
+                    "selected_model": chosen_model,
+                    "kv_cache_key": kv_entry.cache_key,
+                    "cost_summary": ai_cost_tracker.summary(),
+                }
+                semantic_response_cache.set(sanitized_query, chosen_model, payload)
+                return payload
             logger.warning(
-                "Live Agent Engine invocation returned error (%s); falling back to local orchestrator.",
+                "Live Agent Engine invocation returned error (%s); executing local Google ADK Runner.",
                 ae_result.error,
             )
 
-        return await orchestrator.process_clinical_inquiry(
-            query=request.query,
+        # 7. Execute via local Google ADK Runner (`SequentialAgent` -> `ParallelAgent` -> `LlmAgent`)
+        try:
+            adk_out = await run_adk_orchestrator(
+                runtime=orchestrator.adk_runtime,
+                query=sanitized_query,
+                user_id=user_id,
+                session_id=session_id,
+            )
+            usage = adk_out.get("usage_metadata", {})
+            prompt_tok = int(usage.get("prompt_token_count", 0) or 0)
+            comp_tok = int(usage.get("candidates_token_count", 0) or 0)
+            cached_tok = int(usage.get("cached_content_token_count", 0) or 0)
+            ai_cost_tracker.record_usage(
+                model_id=chosen_model,
+                prompt_tokens=prompt_tok,
+                completion_tokens=comp_tok,
+                cached_tokens=cached_tok,
+            )
+            orchestrator.telemetry.record_request(
+                latency_ms=adk_out.get("latency_ms", 0.0),
+                prompt_tokens=prompt_tok,
+                completion_tokens=comp_tok,
+                cached_tokens=cached_tok,
+                algo_confidence=0.95,
+            )
+            if adk_out.get("response_text"):
+                payload = {
+                    "session_id": session_id,
+                    "status": "SUCCESS",
+                    "execution_mode": "google_adk_runner",
+                    "adk_app": adk_out["adk_app"],
+                    "root_agent": adk_out["root_agent"],
+                    "selected_model": chosen_model,
+                    "kv_cache_key": kv_entry.cache_key,
+                    "response": adk_out["response_text"],
+                    "structured_synthesis": adk_out["structured_synthesis"],
+                    "tool_calls": adk_out["tool_calls"],
+                    "rag_grounding": rag_evidence,
+                    "finops": ai_cost_tracker.summary(),
+                }
+                semantic_response_cache.set(sanitized_query, chosen_model, payload)
+                return payload
+        except Exception as adk_exc:
+            logger.warning("Local Google ADK Runner invocation failed (%s); using bounded orchestrator fallback.", adk_exc)
+
+        payload = await orchestrator.process_clinical_inquiry(
+            query=sanitized_query,
             session_id=session_id,
             user_profile=current_user,
         )
+        payload["rag_grounding"] = rag_evidence
+        payload["selected_model"] = chosen_model
+        payload["kv_cache_key"] = kv_entry.cache_key
+        semantic_response_cache.set(sanitized_query, chosen_model, payload)
+        return payload
     except HTTPException:
         raise
     except Exception as e:
@@ -1019,31 +1160,94 @@ async def stream_endpoint(
     agent_key: str = "lead_orchestrator",
     current_user: UserProfile = Depends(get_current_user),
 ) -> EventSourceResponse:
-    """Stream live Vertex AI Agent Engine invocation and declarative A2UI updates via SSE."""
+    """Stream live Google ADK / Vertex AI Agent Engine invocation and declarative A2UI updates via SSE."""
     async def event_generator() -> AsyncGenerator[Dict[str, str], None]:
         sid = session_id or f"sess_{uuid.uuid4().hex[:12]}"
+        user_id = current_user.email or current_user.username or "clinician_ui"
+
+        armor_in = model_armor_guardrail.inspect_input(query)
+        if not armor_in.allowed:
+            yield {"event": "error", "data": json.dumps({"error": armor_in.blocked_reason})}
+            return
+        sanitized_query = armor_in.sanitized_text
+
+        model_decision = orchestrator.model_router.select_model(
+            complexity=(
+                TaskComplexity.STRUCTURED_WORKER
+                if agent_key == "graph_agent"
+                else TaskComplexity.COMPLEX_SYNTHESIS
+            ),
+            cost_constrained=ai_cost_tracker.should_downgrade_model(),
+        )
+        chosen_model = model_decision.model_id
+
+        cached_payload = semantic_response_cache.get(sanitized_query, chosen_model)
+        if cached_payload is not None:
+            yield {"event": "a2ui_surface", "data": json.dumps({**cached_payload, "cache_hit": True})}
+            return
+
+        token_budget_controller.compact_messages([{"role": "user", "content": sanitized_query}])
+        rag_evidence = search_oncology_literature_rag_tool(sanitized_query, top_k=3)
+
         if LIVE_AGENT_ENGINE_ENABLED:
             ae_result = await invoke_live_agent_engine(
-                query=query,
-                user_id=current_user.email or current_user.username or "clinician_ui",
+                query=sanitized_query,
+                user_id=user_id,
                 agent_key=agent_key,
             )
             if ae_result.error is None:
+                usage = ae_result.usage_metadata
+                ai_cost_tracker.record_usage(
+                    model_id=chosen_model,
+                    prompt_tokens=int(usage.get("prompt_token_count", 0) or 0),
+                    completion_tokens=int(usage.get("candidates_token_count", 0) or 0),
+                    cached_tokens=int(
+                        usage.get("cached_content_token_count", 0)
+                        or usage.get("cached_tokens", 0)
+                        or 0
+                    ),
+                )
                 payload = synthesize_a2ui_from_agent_engine(
                     ae_result=ae_result,
-                    query=query,
+                    query=sanitized_query,
                     session_id=sid,
                     vis_agent=orchestrator.vis_agent,
                     clinical_approval_manager=clinical_approval_manager,
                 )
+                payload["rag_grounding"] = rag_evidence
+                semantic_response_cache.set(sanitized_query, chosen_model, payload)
                 yield {"event": "a2ui_surface", "data": json.dumps(payload)}
                 return
 
+        try:
+            adk_out = await run_adk_orchestrator(
+                runtime=orchestrator.adk_runtime,
+                query=sanitized_query,
+                user_id=user_id,
+                session_id=sid,
+            )
+            if adk_out.get("response_text"):
+                payload = {
+                    "session_id": sid,
+                    "execution_mode": "google_adk_runner",
+                    "response": adk_out["response_text"],
+                    "structured_synthesis": adk_out["structured_synthesis"],
+                    "rag_grounding": rag_evidence,
+                    "finops": ai_cost_tracker.summary(),
+                }
+                semantic_response_cache.set(sanitized_query, chosen_model, payload)
+                yield {"event": "a2ui_surface", "data": json.dumps(payload)}
+                return
+        except Exception as adk_exc:
+            logger.warning("ADK stream execution fallback (%s).", adk_exc)
+
         payload = await orchestrator.process_clinical_inquiry(
-            query=query,
+            query=sanitized_query,
             session_id=sid,
             user_profile=current_user,
         )
+        payload["rag_grounding"] = rag_evidence
+        semantic_response_cache.set(sanitized_query, chosen_model, payload)
         yield {
             "event": "a2ui_surface",
             "data": json.dumps(payload),

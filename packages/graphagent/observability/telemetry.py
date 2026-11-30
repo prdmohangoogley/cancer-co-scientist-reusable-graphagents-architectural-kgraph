@@ -443,7 +443,7 @@ def record_token_consumption(
 
 
 def record_genai_metrics(
-    model_name: str = "gemini-1.5-pro",
+    model_name: str = "gemini-4-argon",
     duration_s: float = 0.5,
     prompt_tokens: int = 150,
     completion_tokens: int = 80,

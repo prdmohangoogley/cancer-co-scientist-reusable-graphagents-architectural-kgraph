@@ -11,12 +11,16 @@ Satisfies AI/ML Engineering Rubric Domain 2 (Retrieval & Data Engineering for AI
 from __future__ import annotations
 
 import hashlib
+import logging
 import math
+import os
 import re
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger("graphagent.retrieval.hybrid_rag")
 
 
 class DocumentChunk(BaseModel):
@@ -219,28 +223,83 @@ class DocumentParserAndChunker:
 
 
 class BiomedicalEmbeddingEncoder:
-    """Encoder-tier embedding client (`text-embedding-005`) with deterministic local fallback.
+    """Encoder-tier embedding client backed by real Vertex AI `text-embedding-005`.
 
     Enforces architectural separation between encoder models (retrieval embeddings) and
-    decoder models (`gemini-4-argon` / `gemini-4-carbon` generation).
+    decoder models (`gemini-4-argon` / `gemini-4-carbon` generation). Calls the live
+    Vertex AI `text-embedding-005` endpoint via `google.genai.Client(vertexai=True)`
+    by default, with a deterministic normalized fallback only when GCP credentials or
+    network access are unavailable (e.g. offline CI unit tests).
     """
 
-    def __init__(self, model_id: str = "text-embedding-005", dimensions: int = 128) -> None:
+    def __init__(
+        self,
+        model_id: str = "text-embedding-005",
+        dimensions: int = 768,
+        project_id: Optional[str] = None,
+        location: Optional[str] = None,
+        use_vertex_ai: Optional[bool] = None,
+    ) -> None:
         self.model_id = model_id
         self.dimensions = dimensions
+        self.project_id = project_id or os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents")
+        self.location = location or os.getenv("GEA_REGION", "us-east1")
+        if use_vertex_ai is None:
+            use_vertex_ai = os.getenv("USE_VERTEX_EMBEDDINGS", "true").lower() in {"1", "true", "yes"}
+        self.use_vertex_ai = use_vertex_ai
+        self._genai_client: Any = None
+        self.last_backend: str = "vertex_ai" if self.use_vertex_ai else "local_fallback"
+
+    def _get_vertex_client(self) -> Any:
+        if self._genai_client is not None:
+            return self._genai_client
+        from google import genai
+        self._genai_client = genai.Client(
+            vertexai=True,
+            project=self.project_id,
+            location=self.location,
+        )
+        return self._genai_client
 
     def embed_batch(self, texts: Sequence[str]) -> List[List[float]]:
-        """Encode a batch of texts into unit-normalized dense vectors."""
-        return [self.embed_text(t) for t in texts]
+        """Encode a batch of texts using Vertex AI `text-embedding-005` (with offline fallback)."""
+        items = list(texts)
+        if not items:
+            return []
+
+        if self.use_vertex_ai:
+            try:
+                client = self._get_vertex_client()
+                resp = client.models.embed_content(
+                    model=self.model_id,
+                    contents=items,
+                )
+                embeddings = [list(e.values) for e in (resp.embeddings or []) if getattr(e, "values", None)]
+                if len(embeddings) == len(items):
+                    self.last_backend = f"vertex_ai:{self.model_id}"
+                    return embeddings
+            except Exception as exc:
+                logger.warning(
+                    "Vertex AI %s embedding call unavailable (%s); using offline deterministic fallback.",
+                    self.model_id,
+                    exc,
+                )
+
+        self.last_backend = "offline_deterministic_fallback"
+        return [self._fallback_embed(t) for t in items]
 
     def embed_text(self, text: str) -> List[float]:
-        """Compute a unit-normalized hashed dense vector (offline deterministic encoder fallback)."""
+        """Encode a single text string into a dense vector."""
+        vecs = self.embed_batch([text])
+        return vecs[0] if vecs else [0.0] * self.dimensions
+
+    def _fallback_embed(self, text: str) -> List[float]:
+        """Deterministic unit-normalized dense vector fallback for offline CI environments."""
         vec = [0.0] * self.dimensions
         tokens = _tokenize(text)
         if not tokens:
             return vec
 
-        # Unigrams + biomedical bigrams for semantic neighborhood preservation
         features = list(tokens) + [f"{tokens[i]}_{tokens[i+1]}" for i in range(len(tokens) - 1)]
         for feat in features:
             digest = hashlib.sha256(feat.encode("utf-8")).digest()
@@ -460,3 +519,41 @@ class RetrievalQualityValidator:
             ndcg_at_k=round(ndcg, 4),
             meets_sla=(precision >= min_precision and recall >= min_recall),
         )
+
+
+DEFAULT_CLINICAL_ONCOLOGY_CORPUS: List[Tuple[str, str]] = [
+    (
+        "NCCN-NSCLC-2026",
+        """# EGFR Resistance Management in NSCLC
+Patients with EGFR T790M secondary resistance mutations in Non-Small Cell Lung Carcinoma (NSCLC)
+respond strongly to third-generation EGFR-TKI therapy with Osimertinib. MET amplification and
+EGFR C797S represent major acquired resistance mechanisms following Osimertinib.
+
+| Biomarker | Mutation / Alteration | Recommended Therapy | Evidence Level |
+| --- | --- | --- | --- |
+| EGFR | Exon 19 del / L858R | Osimertinib | Category 1 |
+| EGFR | T790M | Osimertinib | Category 1 |
+| EGFR | C797S | Amivantamab + Lazertinib | Category 2A |
+| KRAS | G12C | Sotorasib or Adagrasib | Category 2A |
+| BRAF | V600E | Dabrafenib + Trametinib | Category 2A |
+""",
+    ),
+    (
+        "PrimeKG-Oncology-Pathways",
+        """# Precision Oncology Signaling Cascades & Hub Proteins
+EGFR activates GRB2, SOS1, KRAS, BRAF, and MAPK signaling cascades in NSCLC.
+TP53 functions as a central tumor suppressor hub regulating apoptosis and genomic stability.
+MET bypass signaling and PIK3CA activation mediate cross-resistance to EGFR tyrosine kinase inhibitors.
+""",
+    ),
+]
+
+
+def build_default_oncology_retriever(use_vertex_ai: Optional[bool] = None) -> HybridRAGRetriever:
+    """Build and populate the default biomedical HybridRAGRetriever for live ADK tool execution."""
+    chunker = DocumentParserAndChunker(chunk_size_tokens=160, chunk_overlap_tokens=25)
+    encoder = BiomedicalEmbeddingEncoder(model_id="text-embedding-005", use_vertex_ai=use_vertex_ai)
+    retriever = HybridRAGRetriever(encoder=encoder)
+    for source_id, doc_text in DEFAULT_CLINICAL_ONCOLOGY_CORPUS:
+        retriever.index_chunks(chunker.parse_and_chunk(doc_text, source_id=source_id))
+    return retriever

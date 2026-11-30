@@ -11,6 +11,7 @@ from .hybrid_rag import (
     RetrievalQualityReport,
     RetrievalQualityValidator,
     RetrievedChunk,
+    build_default_oncology_retriever,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "RetrievalQualityReport",
     "RetrievalQualityValidator",
     "RetrievedChunk",
+    "build_default_oncology_retriever",
 ]

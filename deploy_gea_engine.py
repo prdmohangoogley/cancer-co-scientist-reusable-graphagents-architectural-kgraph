@@ -30,7 +30,7 @@ class CancerCoScientistLeadOrchestrator:
 
     def __init__(
         self,
-        model_name: str = "gemini-1.5-pro",
+        model_name: str = "gemini-4-carbon",
         project: str = "cancer-coscientist-graphagents",
         location: str = "us-east1",
     ):
