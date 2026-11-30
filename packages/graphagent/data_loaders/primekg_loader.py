@@ -76,7 +76,7 @@ class PrimeKGLoader:
 
     def __init__(
         self,
-        project_id: str = "fivedaysai-prd-sandbox-317383",
+        project_id: str = "cancer-coscientist-graphagents",
         spanner_instance_id: str = "primekg-instance-dev",
         spanner_database_id: str = "primekg-database",
         bq_dataset_id: str = "primekg_analytics_dev",
@@ -548,7 +548,7 @@ def main() -> None:
     parser.add_argument(
         "--project-id",
         type=str,
-        default="fivedaysai-prd-sandbox-317383",
+        default="cancer-coscientist-graphagents",
         help="Google Cloud Project ID",
     )
     parser.add_argument(

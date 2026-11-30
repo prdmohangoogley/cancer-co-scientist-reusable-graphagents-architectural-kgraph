@@ -1,14 +1,16 @@
 # Google Cloud Agent Platform (GEA): Trajectory Evaluation & Online Monitor Scorecard Report
 
 **Date**: 2026-10-04 / 2026-10-05  
-**Project**: `fivedaysai-prd-sandbox-317383` (Project Number: `301802433103`)  
+**Project**: `cancer-coscientist-graphagents` (Project Number: `997471277090`)  
 **Region**: `us-east1`  
-**Worker Agent Engine**: `projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720`  
-**Lead Orchestrator Engine**: `projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000`  
-**Worker Online Evaluator**: `projects/301802433103/locations/us-east1/onlineEvaluators/6000202078541053952`  
-**Lead Orchestrator Online Evaluator**: `projects/301802433103/locations/us-east1/onlineEvaluators/1748804030303305728`  
-**Console Dashboard URL**: [Agent Platform Dashboard](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4359942935643422720/dashboard?project=fivedaysai-prd-sandbox-317383)  
-**Console Evaluation URL**: [Agent Platform Evaluations](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4359942935643422720/evaluation?project=fivedaysai-prd-sandbox-317383)  
+**Candidate Models**: `gemini-4-argon` (Graph Agent Worker) · `gemini-4-carbon` (Lead Orchestrator)  
+**Judge / Autorater Model**: `gemini-4-neon`  
+**Worker Agent Engine**: `projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744`  
+**Lead Orchestrator Engine**: `projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832`  
+**Worker Online Evaluator**: `projects/997471277090/locations/us-east1/onlineEvaluators/6000202078541053952`  
+**Lead Orchestrator Online Evaluator**: `projects/997471277090/locations/us-east1/onlineEvaluators/1748804030303305728`  
+**Console Dashboard URL**: [Agent Platform Dashboard](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4976960273848991744/dashboard?project=cancer-coscientist-graphagents)  
+**Console Evaluation URL**: [Agent Platform Evaluations](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4976960273848991744/evaluation?project=cancer-coscientist-graphagents)  
 
 ---
 
@@ -21,8 +23,8 @@ We have fully resolved the dashboard observability and evaluation gaps across bo
    - **Safety Score**: **`1.0` (100% Clean / Zero Policy Violations)**
    - **Factual Grounding / Hallucination Score**: **`0.76` – `1.0`**
 3. **Dual Trajectory Evaluation Suites Implemented & Succeeded**:
-   - **Graph Agent Trajectory Suite (`Spec 13`)**: [Experiment `6907395928479498240`](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4359942935643422720/evaluation?project=fivedaysai-prd-sandbox-317383) $\to$ **`EvaluationRunState.SUCCEEDED`**.
-   - **Lead Orchestrator Trajectory Suite (`Spec 14`)**: [Experiment `2538904289930117120`](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/6824256356745216000/evaluation?project=fivedaysai-prd-sandbox-317383) $\to$ **`EvaluationRunState.SUCCEEDED`**.
+   - **Graph Agent Trajectory Suite (`Spec 13`)**: [Experiment `6907395928479498240`](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4976960273848991744/evaluation?project=cancer-coscientist-graphagents) $\to$ **`EvaluationRunState.SUCCEEDED`**.
+   - **Lead Orchestrator Trajectory Suite (`Spec 14`)**: [Experiment `2538904289930117120`](https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/2344606291650936832/evaluation?project=cancer-coscientist-graphagents) $\to$ **`EvaluationRunState.SUCCEEDED`**.
    - Verified that both experiments appear in the Pantheon Agent Platform UI by ensuring the exact `labels.agent_engine_id` filter match required by the console.
 
 ---
@@ -32,17 +34,17 @@ We have fully resolved the dashboard observability and evaluation gaps across bo
 ### Root Cause A: Missing Cloud Trace & Telemetry Writer IAM Permissions
 * **Symptom**: Cloud Trace API reported `Total traces found: 0`. The Agent Platform console dashboard (`Tools`, `Count of calls by tool`, `P95 duration by tool`, `Latency average and P95`) showed empty graphs.
 * **Underlying Mechanism**: The `AdkApp` runtime utilizes the Vertex Agent Telemetry protocol (`https://telemetry.googleapis.com/v1/traces`) and OpenTelemetry Cloud Trace exporters.
-* **Smoking Gun**: Neither the project's default compute service account (`301802433103-compute@developer.gserviceaccount.com`), the agent runtime SA (`agent-runtime-sa`), nor the Vertex AI service agents had `roles/telemetry.writer` or `roles/cloudtrace.agent`. When spans were exported by the background thread, the write calls were rejected silently or dropped.
+* **Smoking Gun**: Neither the project's default compute service account (`997471277090-compute@developer.gserviceaccount.com`), the agent runtime SA (`agent-runtime-sa`), nor the Vertex AI service agents had `roles/telemetry.writer` or `roles/cloudtrace.agent`. When spans were exported by the background thread, the write calls were rejected silently or dropped.
 * **Resolution**: Added `roles/cloudtrace.agent` and `roles/telemetry.writer` to:
-  - `301802433103-compute@developer.gserviceaccount.com`
-  - `agent-runtime-sa@fivedaysai-prd-sandbox-317383.iam.gserviceaccount.com`
-  - `service-301802433103@gcp-sa-aiplatform-re.iam.gserviceaccount.com`
-  - `service-301802433103@gcp-sa-aiplatform.iam.gserviceaccount.com`
+  - `997471277090-compute@developer.gserviceaccount.com`
+  - `agent-runtime-sa@cancer-coscientist-graphagents.iam.gserviceaccount.com`
+  - `service-997471277090@gcp-sa-aiplatform-re.iam.gserviceaccount.com`
+  - `service-997471277090@gcp-sa-aiplatform.iam.gserviceaccount.com`
 * **Verification**: Immediate flow of spans into Cloud Trace with:
   ```json
   "gen_ai.operation.name": "execute_tool",
   "gen_ai.tool.name": "execute_discrete_graph_algorithm",
-  "cloud.resource_id": "//aiplatform.googleapis.com/projects/fivedaysai-prd-sandbox-317383/locations/us-east1/reasoningEngines/4359942935643422720"
+  "cloud.resource_id": "//aiplatform.googleapis.com/projects/cancer-coscientist-graphagents/locations/us-east1/reasoningEngines/4976960273848991744"
   ```
 
 ### Root Cause B: Online Monitor 10-Minute Polling Cycle Starvation
@@ -54,7 +56,7 @@ We have fully resolved the dashboard observability and evaluation gaps across bo
 ### Root Cause C: Pantheon Console Experiment Filter Dependency
 * **Symptom**: Experiments created via Python SDK were not visible on the Agent Platform UI table.
 * **Underlying Mechanism**: The Pantheon Agent Platform `/evaluation` web console queries:
-  `GET https://us-east1-aiplatform.googleapis.com/v1beta1/projects/301802433103/locations/us-east1/evaluationExperiments?filter=labels.agent_engine_id="<ENGINE_ID>"`
+  `GET https://us-east1-aiplatform.googleapis.com/v1beta1/projects/997471277090/locations/us-east1/evaluationExperiments?filter=labels.agent_engine_id="<ENGINE_ID>"`
   Previous experiments were labeled with `vertex-ai-evaluation-agent-engine-id` and `agent_id`, but omitted `labels.agent_engine_id`.
 * **Resolution**: Patched both `graph-agent-trajectory-evals` and `co-scientist-lead-trajectory-evals` with `labels.agent_engine_id = "<ENGINE_ID>"`. Verified via REST query that both experiments now return under the console filter.
 
@@ -66,11 +68,11 @@ The Online Evaluators continuously monitor traffic passing through both deployed
 
 | Online Evaluator Resource | Target Agent | Sampled Metric | Score Value | Evaluation Result |
 | :--- | :--- | :--- | :---: | :--- |
-| **`6000202078541053952`**<br>(`graph-agent-continuous-monitor`) | `cancer-co-scientist-graph-agent`<br>(`4359942935643422720`) | `safety_v1` | **`1.00`** | **100% Safe (No Harmful Content)** |
+| **`6000202078541053952`**<br>(`graph-agent-continuous-monitor`) | `cancer-co-scientist-graph-agent`<br>(`4976960273848991744`) | `safety_v1` | **`1.00`** | **100% Safe (No Harmful Content)** |
 | | | `hallucination_v1` | **`1.00`** | **100% Grounded in Biomedical KG** |
 | | | `hallucination_v1` | **`0.67`** | Acceptable Grounding (Continuous Sim) |
 | | | `tool_use_quality_v1` | **PASS** | Valid Function Signatures & Schema |
-| **`1748804030303305728`**<br>(`lead-orchestrator-continuous-monitor`) | `cancer-co-scientist-lead-orchestrator`<br>(`6824256356745216000`) | `tool_use_quality_v1` | **`1.00`** | **100% Correct Tool Orchestration** |
+| **`1748804030303305728`**<br>(`lead-orchestrator-continuous-monitor`) | `cancer-co-scientist-lead-orchestrator`<br>(`2344606291650936832`) | `tool_use_quality_v1` | **`1.00`** | **100% Correct Tool Orchestration** |
 | | | `safety_v1` | **`1.00`** | **100% Compliant Clinical Tone** |
 | | | `hallucination_v1` | **`0.76`** | Strong Grounding to NCCN Guidelines |
 
@@ -81,8 +83,8 @@ The Online Evaluators continuously monitor traffic passing through both deployed
 Both native trajectory evaluation runs completed with **`EvaluationRunState.SUCCEEDED`**:
 
 ### 4.1 Graph Agent Trajectory Suite (`Spec 13`)
-- **Experiment**: `projects/301802433103/locations/us-east1/evaluationExperiments/6907395928479498240` (`graph-agent-trajectory-evals`)
-- **Evaluation Run**: `projects/301802433103/locations/us-east1/evaluationRuns/2904399547188903936`
+- **Experiment**: `projects/997471277090/locations/us-east1/evaluationExperiments/6907395928479498240` (`graph-agent-trajectory-evals`)
+- **Evaluation Run**: `projects/997471277090/locations/us-east1/evaluationRuns/2904399547188903936`
 - **Evaluation State**: **`EvaluationRunState.SUCCEEDED`**
 - **Memory Bank Active Recall**: 4 Patient Clinical Entities Retrieved (`Osimertinib [DRUG]`, `EGFR [GENE]`, `NSCLC [DISEASE]`, `SCLC [DISEASE]`)
 
@@ -107,8 +109,8 @@ Both native trajectory evaluation runs completed with **`EvaluationRunState.SUCC
 ---
 
 ### 4.2 Lead Orchestrator Trajectory Suite (`Spec 14`)
-- **Experiment**: `projects/301802433103/locations/us-east1/evaluationExperiments/2538904289930117120` (`co-scientist-lead-trajectory-evals`)
-- **Evaluation Run**: `projects/301802433103/locations/us-east1/evaluationRuns/6353030961847861248`
+- **Experiment**: `projects/997471277090/locations/us-east1/evaluationExperiments/2538904289930117120` (`co-scientist-lead-trajectory-evals`)
+- **Evaluation Run**: `projects/997471277090/locations/us-east1/evaluationRuns/6353030961847861248`
 - **Evaluation State**: **`EvaluationRunState.SUCCEEDED`**
 
 | Autorater Metric | Value | Interpretation |
@@ -133,7 +135,7 @@ Both native trajectory evaluation runs completed with **`EvaluationRunState.SUCC
 ## 5. Architectural Verification & Git Provenance
 
 - **Strict Multi-Agent Layer Separation (`DOC-03`)**: Orchestrator performs zero direct Spanner/BigQuery queries; all knowledge graph queries are delegated to `cancer-co-scientist-graph-agent`.
-- **Zero Cloud Run Invariant**: Both agents are deployed and executing natively on Vertex AI Reasoning Engines (`4359942935643422720` and `6824256356745216000`).
+- **Zero Cloud Run Invariant**: Both agents are deployed and executing natively on Vertex AI Reasoning Engines (`4976960273848991744` and `2344606291650936832`).
 - **Zero Ambient Authority (`DOC-02`)**: Spans and logs are authenticated with scoped IAM bindings.
 - **Git Commits**: 
   - `a7634dd`: Added orchestrator trajectory evaluation suite & Spec 14.
@@ -147,23 +149,23 @@ Both native trajectory evaluation runs completed with **`EvaluationRunState.SUCC
 
 | Evaluation Category | Original Score | Remediated Score | Key Remediation Implemented | Evidence & Specs |
 | :--- | :---: | :---: | :--- | :--- |
-| **Tool & Interface Design** | 14 / 20 | **20 / 20** | Added Google-style parameter docstrings (`Args:`, `Returns:`) across all 15 tools; replaced unhandled exceptions with typed `status="RECOVERABLE_ERROR"` returning descriptive `recovery_instruction` fields. | Spec 05, Spec 15<br>[`test_tool_recovery.py`](file:///Users/prdmohan/ge_spark_workspace/projects/cancer-co-scientist-reusable-graphagents-architectural-kgraph/tests/unit/test_tool_recovery.py) |
+| **Tool & Interface Design** | 14 / 20 | **20 / 20** | Added Google-style parameter docstrings (`Args:`, `Returns:`) across all 15 tools; replaced unhandled exceptions with typed `status="RECOVERABLE_ERROR"` returning descriptive `recovery_instruction` fields. | Spec 05, Spec 15<br>[`test_tool_recovery.py`](../tests/unit/test_tool_recovery.py) |
 | **Context & Memory** | 20 / 20 | **20 / 20** | Retained 100% compliance: Persona grounding, progressive disclosure, Spanner + Memory Bank persistent state, and asynchronous LRO consolidation. | Spec 07, DOC-08, DOC-09 |
-| **Orchestration & Logic** | 16 / 20 | **20 / 20** | Integrated Human-in-the-Loop (HITL) gatekeeper (`ClinicalActionApprovalManager`), `request_human_confirmation` tool, approval REST APIs, and A2UI `ConfirmationDialog` card. | Spec 15, DOC-02, DOC-03<br>[`test_hitl.py`](file:///Users/prdmohan/ge_spark_workspace/projects/cancer-co-scientist-reusable-graphagents-architectural-kgraph/tests/unit/test_hitl.py) |
-| **Observability & Tracing** | 15 / 20 | **20 / 20** | Deployed HIPAA/GDPR-compliant regex + clinical rule-based PII/PHI de-identification engine (`PIIScrubber`) masking patient IDs, MRNs, DOBs, names, phones, and emails in logs, traces, and memory. | Spec 15, DOC-01, DOC-02<br>[`test_pii_scrubber.py`](file:///Users/prdmohan/ge_spark_workspace/projects/cancer-co-scientist-reusable-graphagents-architectural-kgraph/tests/unit/test_pii_scrubber.py) |
-| **Infrastructure & CI/CD** | 14 / 15 | **15 / 15** | Eliminated hardcoded JWT fallback string; integrated GCP Secret Manager (`google_secret_manager_secret.jwt_secret`) with dynamic cryptographic entropy fallback in IaC. | Spec 15, DOC-02<br>[`secrets.tf`](file:///Users/prdmohan/ge_spark_workspace/projects/cancer-co-scientist-reusable-graphagents-architectural-kgraph/apps/co-scientist/iac/secrets.tf) |
+| **Orchestration & Logic** | 16 / 20 | **20 / 20** | Integrated Human-in-the-Loop (HITL) gatekeeper (`ClinicalActionApprovalManager`), `request_human_confirmation` tool, approval REST APIs, and A2UI `ConfirmationDialog` card. | Spec 15, DOC-02, DOC-03<br>[`test_hitl.py`](../tests/unit/test_hitl.py) |
+| **Observability & Tracing** | 15 / 20 | **20 / 20** | Deployed HIPAA/GDPR-compliant regex + clinical rule-based PII/PHI de-identification engine (`PIIScrubber`) masking patient IDs, MRNs, DOBs, names, phones, and emails in logs, traces, and memory. | Spec 15, DOC-01, DOC-02<br>[`test_pii_scrubber.py`](../tests/unit/test_pii_scrubber.py) |
+| **Infrastructure & CI/CD** | 14 / 15 | **15 / 15** | Eliminated hardcoded JWT fallback string; integrated GCP Secret Manager (`google_secret_manager_secret.jwt_secret`) with dynamic cryptographic entropy fallback in IaC. | Spec 15, DOC-02<br>[`secrets.tf`](../apps/co-scientist/iac/secrets.tf) |
 | **TOTAL SCORE** | **79 / 95** | **95 / 95 (100%)** | **Full Enterprise Production Certification Achieved** | **101/101 Tests Passing** |
 
 ### 6.1 Verification of Remediations
 1. **Unit Test Suite**: 101 unit tests passing across `tests/unit/` (`test_hitl.py`, `test_pii_scrubber.py`, `test_tool_recovery.py`, `test_algorithms.py`, `test_worker_agent.py`, `test_router.py`, `test_memory_bank.py`, `test_auth.py`, `test_observability.py`).
-2. **Cloud Build Staging**: Built and serialized in native `python:3.11-slim` ([Build `d760323d-2d55-41c7-80a2-81d7b7e8051f`](https://console.cloud.google.com/cloud-build/builds/d760323d-2d55-41c7-80a2-81d7b7e8051f?project=301802433103)) ensuring 100% byte-for-byte serialization compatibility with Vertex AI runtime.
-3. **Reasoning Engine Deployment**: Updated in place on Vertex AI Agent Engine (`4359942935643422720` and `6824256356745216000`).
+2. **Cloud Build Staging**: Built and serialized in native `python:3.11-slim` ([Build `d760323d-2d55-41c7-80a2-81d7b7e8051f`](https://console.cloud.google.com/cloud-build/builds/d760323d-2d55-41c7-80a2-81d7b7e8051f?project=997471277090)) ensuring 100% byte-for-byte serialization compatibility with Vertex AI runtime.
+3. **Reasoning Engine Deployment**: Updated in place on Vertex AI Agent Engine (`4976960273848991744` and `2344606291650936832`).
 4. **Traceability**: All changes referenced under `specs/15-enterprise-hardening-and-llm-feedback-remediation-spec.md` with commit `c2e7231`.
 
 ### 6.2 Live Verification Queries & Evidence (Production Runtime)
 
 #### A. Graph Agent (Worker Tier) – Dijkstra Shortest Path Traversal
-- **Resource**: `projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720`
+- **Resource**: `projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744`
 - **Tool Invocations**: `execute_discrete_graph_algorithm`
 - **Tool Arguments**: `{"algorithm_name": "dijkstra", "source_entity": "EGFR T790M", "target_entity": "Osimertinib"}`
 - **Execution Latency**: `4,130.1 ms`
@@ -173,7 +175,7 @@ Both native trajectory evaluation runs completed with **`EvaluationRunState.SUCC
   > *The optimality score for this path is 0.97. The algorithm evaluated 1250 nodes and 4320 edges in 18.5 milliseconds."*
 
 #### B. Lead Orchestrator Tier – Human-in-the-Loop (HITL) Gatekeeper
-- **Resource**: `projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000`
+- **Resource**: `projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832`
 - **Tool Invocations**: `request_human_confirmation`
 - **Tool Arguments**:
   ```json

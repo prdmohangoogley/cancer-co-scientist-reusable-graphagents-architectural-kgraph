@@ -132,7 +132,7 @@ class MemoryBankEngine:
 
     def __init__(
         self,
-        project_id: str = "fivedaysai-prd-sandbox-317383",
+        project_id: str = "cancer-coscientist-graphagents",
         instance_id: str = "primekg-instance-dev",
         database_id: str = "primekg-database",
         use_mock: bool = True,
@@ -550,10 +550,10 @@ class MemoryBankEngine:
         Dual-writes via REST and MemoryBankServiceClient to populate the console Memories tab.
         """
         import os
-        proj = project_id or os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "fivedaysai-prd-sandbox-317383"
-        proj_num = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+        proj = project_id or os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "cancer-coscientist-graphagents"
+        proj_num = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
         loc = location or os.getenv("GEA_REGION", "us-east1")
-        engine_id = reasoning_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+        engine_id = reasoning_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
 
         entities = self._entities.get(session_id, [])
         hypotheses = self._hypotheses.get(session_id, [])
@@ -687,9 +687,9 @@ def sync_to_agent_engine_memory_bank(
     import google.auth
     from google.auth.transport.requests import Request
 
-    proj_num = project_id or os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+    proj_num = project_id or os.getenv("GCP_PROJECT_NUMBER", "997471277090")
     loc = location or os.getenv("GEA_REGION", "us-east1")
-    engine_id = agent_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+    engine_id = agent_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
 
     try:
         creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
@@ -731,9 +731,9 @@ def retrieve_from_agent_engine_memory_bank(
     import google.auth
     from google.auth.transport.requests import Request
 
-    proj_num = project_id or os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+    proj_num = project_id or os.getenv("GCP_PROJECT_NUMBER", "997471277090")
     loc = location or os.getenv("GEA_REGION", "us-east1")
-    engine_id = agent_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+    engine_id = agent_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
 
     try:
         creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
@@ -769,9 +769,9 @@ def trigger_agent_engine_memory_generation_lro(
     from google.cloud import aiplatform_v1beta1
     from google.api_core.client_options import ClientOptions
 
-    proj_num = project_id or os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+    proj_num = project_id or os.getenv("GCP_PROJECT_NUMBER", "997471277090")
     loc = location or os.getenv("GEA_REGION", "us-east1")
-    engine_id = agent_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+    engine_id = agent_engine_id or os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
 
     try:
         client = aiplatform_v1beta1.MemoryBankServiceClient(

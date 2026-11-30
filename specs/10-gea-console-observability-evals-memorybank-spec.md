@@ -3,9 +3,9 @@
 **Milestone**: Phase 10 — GCP GEA Platform Console Operationalization & Multi-Agent Continuous Governance  
 **Status**: APPROVED & ARCHITECTED  
 **Governing Architecture MCP**: [gea-agents-arch-guidelines-mcp-server](https://github.com/prdmohangoogley/gea-agents-arch-guidelines-mcp-server)  
-**Target GCP Project**: `fivedaysai-prd-sandbox-317383` (Region: `us-east1`)  
-**Deployed Agent Engine Resource**: `projects/301802433103/locations/us-east1/agentEngines/4359942935643422720` (`cancer-co-scientist-graph-agent`)  
-**Deployed Lead Orchestrator Resource**: `projects/301802433103/locations/us-east1/reasoningEngines/7288443777713176576` (`cancer-co-scientist-lead-orchestrator`)  
+**Target GCP Project**: `cancer-coscientist-graphagents` (Region: `us-east1`)  
+**Deployed Agent Engine Resource**: `projects/997471277090/locations/us-east1/agentEngines/4976960273848991744` (`cancer-co-scientist-graph-agent`)  
+**Deployed Lead Orchestrator Resource**: `projects/997471277090/locations/us-east1/reasoningEngines/7288443777713176576` (`cancer-co-scientist-lead-orchestrator`)  
 **Guidelines Cited**: 
 - `DOC-01`: AI Agent Quality Engineering, Observability & Evaluation Benchmarks
 - `DOC-02`: Zero Ambient Authority (ZAA) & Agentic SecOps
@@ -164,10 +164,10 @@ The Agent exposes atomic callable tools surfaced directly in the GCP Console Too
 ### 4.1 Cloud Trace Exporter Configuration & GenAI Span Hierarchy
 Spans are emitted using `opentelemetry-exporter-gcp-trace` with explicit monitored resource attributes linking them directly to the Vertex AI Agent Engine / Reasoning Engine instance in GCP:
 - `gcp.resource_type`: `"aiplatform.googleapis.com/ReasoningEngine"`
-- `aiplatform.googleapis.com/reasoning_engine_id`: `"4359942935643422720"` (Agent Engine Worker) and `"7288443777713176576"` (Lead Orchestrator)
+- `aiplatform.googleapis.com/reasoning_engine_id`: `"4976960273848991744"` (Agent Engine Worker) and `"7288443777713176576"` (Lead Orchestrator)
 - `service.name`: `"cancer-co-scientist-graph-agent"` (Worker) and `"cancer-co-scientist-lead-orchestrator"` (Orchestrator)
 - `cloud.region`: `"us-east1"`
-- `gcp.project_id`: `"fivedaysai-prd-sandbox-317383"`
+- `gcp.project_id`: `"cancer-coscientist-graphagents"`
 
 Span hierarchy follows **DOC-01** & OpenTelemetry GenAI Semantic Conventions:
 1. `agent.run`: Captures end-to-end turn with attributes `agent.name`, `agent.version`, `session.id`, `user.id`.
@@ -226,7 +226,7 @@ Adhering to `DOC-01` (`AI Agent Quality Engineering`) and expanded in **Spec 12*
 
 Adhering to `DOC-08` and `DOC-09`:
 - The Agent integrates directly with the **Vertex AI Agent Engine Memory Bank REST API**:
-  - Endpoint: `https://us-east1-aiplatform.googleapis.com/v1beta1/projects/301802433103/locations/us-east1/agentEngines/4359942935643422720/memories`
+  - Endpoint: `https://us-east1-aiplatform.googleapis.com/v1beta1/projects/997471277090/locations/us-east1/agentEngines/4976960273848991744/memories`
   - Operations:
     1. **Create Memory**: Writes extracted clinical entities and hypotheses directly to the Agent Engine runtime.
     2. **Generate Memories (LRO)**: Dispatches `memories:generate` post-session consolidation, populating the *Generate memories token count* and *Memory LRO latency* charts.

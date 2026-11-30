@@ -1,9 +1,9 @@
 # 🧬 Cancer Co-Scientist: Interactive GCP GEA Console Demo Runbook
 
 > **Target Environment**: Google Cloud Platform (GCP)  
-> **Project**: `fivedaysai-prd-sandbox-317383` (`301802433103`)  
+> **Project**: `cancer-coscientist-graphagents` (`997471277090`)  
 > **Region**: `us-east1`  
-> **Direct Console URL**: [Vertex AI Agent Platform Registry & Dashboard](https://pantheon.corp.google.com/agent-platform/agent-registry/agents/us-east1/cancer-co-scientist-lead-orchestrator/observability?project=fivedaysai-prd-sandbox-317383)  
+> **Direct Console URL**: [Vertex AI Agent Platform Registry & Dashboard](https://pantheon.corp.google.com/agent-platform/agent-registry/agents/us-east1/cancer-co-scientist-lead-orchestrator/observability?project=cancer-coscientist-graphagents)  
 > **Architectural Governance**: Governed by Enterprise Agents Guidelines FastMCP server (`DOC-01`, `DOC-02`, `DOC-03`, `DOC-08`, `DOC-09`).  
 > **Strict Deployment Invariant**: 100% Native Gemini Enterprise Agents / Vertex AI Agent Engine (`AdkApp`). **Zero Cloud Run Services**.
 
@@ -124,9 +124,9 @@ Follow each step sequentially to test every tab and capability of the deployed s
 2. **Inspect Pre-configured Continuous Online Monitors**:
    Both agents have active **Vertex AI Online Evaluators** running continuous evaluation with 100% trace sampling:
    - **Lead Orchestrator Monitor**:
-     - *Resource*: `projects/301802433103/locations/us-east1/onlineEvaluators/1748804030303305728`
+     - *Resource*: `projects/997471277090/locations/us-east1/onlineEvaluators/1748804030303305728`
      - *Display Name*: `lead-orchestrator-continuous-monitor`
-     - *Target Engine*: `cancer-co-scientist-lead-orchestrator` (`6824256356745216000`)
+     - *Target Engine*: `cancer-co-scientist-lead-orchestrator` (`2344606291650936832`)
      - *Status*: **`ACTIVE`**
      - *Sampling*: **`100%`**
      - *Evaluation Metrics*:
@@ -135,9 +135,9 @@ Follow each step sequentially to test every tab and capability of the deployed s
        - `hallucination_v1` (Verifies grounding against biomedical graph facts)
        - `safety_v1` (Monitors adherence to clinical safety boundaries)
    - **Graph Agent Monitor**:
-     - *Resource*: `projects/301802433103/locations/us-east1/onlineEvaluators/6000202078541053952`
+     - *Resource*: `projects/997471277090/locations/us-east1/onlineEvaluators/6000202078541053952`
      - *Display Name*: `graph-agent-continuous-monitor`
-     - *Target Engine*: `cancer-co-scientist-graph-agent` (`4359942935643422720`)
+     - *Target Engine*: `cancer-co-scientist-graph-agent` (`4976960273848991744`)
      - *Status*: **`ACTIVE`**
      - *Sampling*: **`100%`**
      - *Evaluation Metrics*: `tool_use_quality_v1`, `final_response_quality_v1`, `hallucination_v1`, `safety_v1`
@@ -256,14 +256,14 @@ Follow each step sequentially to test every tab and capability of the deployed s
 3. **Verify Enterprise Agent Registry Registration**:
    Both agents are officially registered as first-class A2A Services in `agentregistry.googleapis.com`:
    - **Graph Agent Service**:
-     - *Service Resource*: `projects/fivedaysai-prd-sandbox-317383/locations/us-east1/services/cancer-co-scientist-graph-agent`
-     - *Agent Registry URN*: `urn:agent:projects-301802433103:projects:301802433103:locations:us-east1:agentregistry:services:cancer-co-scientist-graph-agent`
+     - *Service Resource*: `projects/cancer-coscientist-graphagents/locations/us-east1/services/cancer-co-scientist-graph-agent`
+     - *Agent Registry URN*: `urn:agent:projects-997471277090:projects:997471277090:locations:us-east1:agentregistry:services:cancer-co-scientist-graph-agent`
      - *Registry ID*: `agentregistry-00000000-0000-0000-e9e3-3549b02aa702`
      - *Protocol*: **`A2A_AGENT`** (v0.3.0)
      - *Skills (4)*: `discrete_graph_algorithms`, `structural_node_analytics`, `continuous_simulation_delegation`, `temporal_tracking`
    - **Lead Orchestrator Service**:
-     - *Service Resource*: `projects/fivedaysai-prd-sandbox-317383/locations/us-east1/services/cancer-co-scientist-lead-orchestrator`
-     - *Agent Registry URN*: `urn:agent:projects-301802433103:projects:301802433103:locations:us-east1:agentregistry:services:cancer-co-scientist-lead-orchestrator`
+     - *Service Resource*: `projects/cancer-coscientist-graphagents/locations/us-east1/services/cancer-co-scientist-lead-orchestrator`
+     - *Agent Registry URN*: `urn:agent:projects-997471277090:projects:997471277090:locations:us-east1:agentregistry:services:cancer-co-scientist-lead-orchestrator`
      - *Registry ID*: `agentregistry-00000000-0000-0000-aa17-70624406c293`
      - *Protocol*: **`A2A_AGENT`** (v0.3.0)
      - *Skills (4)*: `precision_oncology_intent_routing`, `a2a_graph_delegation`, `declarative_a2ui_generation`, `memory_bank_consolidation`
@@ -290,11 +290,11 @@ Both Reasoning Engines are configured with native framework specifications and r
 
 | Property | Lead Orchestrator | Graph Agent |
 | :--- | :--- | :--- |
-| **Reasoning Engine Resource** | `projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000` | `projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720` |
+| **Reasoning Engine Resource** | `projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832` | `projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744` |
 | **Spec Framework (`agentFramework`)** | `google-adk` | `google-adk` |
 | **Installed ADK Version** | `google-adk==2.10.0` (Satisfies architectural standard `ADK >= v2.6.0`) | `google-adk==2.10.0` (Satisfies architectural standard `ADK >= v2.6.0`) |
 | **Resource Labels** | `framework=google-adk`<br>`agent-framework=google-adk`<br>`adk-version=2-10-0`<br>`runtime=vertex-agent-engine` | `framework=google-adk`<br>`agent-framework=google-adk`<br>`adk-version=2-10-0`<br>`runtime=vertex-agent-engine` |
-| **Online Evaluator (Monitor)** | `projects/301802433103/locations/us-east1/onlineEvaluators/1748804030303305728` | `projects/301802433103/locations/us-east1/onlineEvaluators/6000202078541053952` |
+| **Online Evaluator (Monitor)** | `projects/997471277090/locations/us-east1/onlineEvaluators/1748804030303305728` | `projects/997471277090/locations/us-east1/onlineEvaluators/6000202078541053952` |
 | **Monitor Display Name** | `lead-orchestrator-continuous-monitor` | `graph-agent-continuous-monitor` |
 | **Monitor Status** | **`ACTIVE`** (100% sampling) | **`ACTIVE`** (100% sampling) |
 | **Monitored Metrics** | `tool_use_quality_v1`, `final_response_quality_v1`, `hallucination_v1`, `safety_v1` | `tool_use_quality_v1`, `final_response_quality_v1`, `hallucination_v1`, `safety_v1` |

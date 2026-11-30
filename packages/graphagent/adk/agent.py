@@ -42,7 +42,7 @@ class PrimeKGWorkerAgent:
 
     def __init__(
         self,
-        project_id: str = "fivedaysai-prd-sandbox-317383",
+        project_id: str = "cancer-coscientist-graphagents",
         instance_id: str = "primekg-instance-dev",
         database_id: str = "primekg-database",
         bq_dataset_id: str = "primekg_analytics_dev",

@@ -6,7 +6,7 @@ Dual-Engine Architecture:
    - `FINAL_RESPONSE_QUALITY` (`final_response_quality_v1`): Evaluates groundedness, clinical relevance, and accuracy.
    - `MULTI_TURN_TASK_SUCCESS` (`multi_turn_task_success_v1`): Evaluates multi-turn goal fulfillment.
    Binds `vertex-ai-evaluation-agent-engine-id` to render live on the Pantheon Experiments Dashboard:
-   URL: https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4359942935643422720/evaluation?project=fivedaysai-prd-sandbox-317383
+   URL: https://pantheon.corp.google.com/agent-platform/runtimes/locations/us-east1/agent-engines/4976960273848991744/evaluation?project=cancer-coscientist-graphagents
 
 2. Live Benchmark Execution & Offline Quality Metrics:
    Executes inference queries against `:streamQuery`, verifying tool execution,

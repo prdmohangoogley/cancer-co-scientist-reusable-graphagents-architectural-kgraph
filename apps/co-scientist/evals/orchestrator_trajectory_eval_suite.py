@@ -1,7 +1,7 @@
 """Co-Scientist Lead Orchestrator Multi-Turn Trajectory Evaluation & Multi-Agent Observability Suite (Spec 14, DOC-01, DOC-03, DOC-08).
 
 Target: cancer-co-scientist-lead-orchestrator
-Resource: projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000
+Resource: projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832
 
 Evaluates:
 1. Native Agent Platform EvaluationRun with:

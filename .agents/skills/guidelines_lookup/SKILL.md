@@ -12,7 +12,7 @@ This skill empowers Antigravity and developers to interactively query Google Clo
 
 Live queries connect directly to:
 - **Cloud Spanner Graph**: `ArchGuidelinesGraph` in instance `gea-arch-guidelines-spanner` (ISO GQL)
-- **BigQuery Analytics**: `gea_arch_guidelines_analytics` in project `fivedaysai-prd-sandbox-317383`
+- **BigQuery Analytics**: `gea_arch_guidelines_analytics` in project `cancer-coscientist-graphagents`
 
 ---
 

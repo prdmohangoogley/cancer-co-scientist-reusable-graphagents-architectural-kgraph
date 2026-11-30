@@ -10,7 +10,7 @@ from adk.traversal import GraphNode
 from tools.gql_tools import SpannerGraphTool
 from tools.sql_tools import BigQueryAnalyticsTool
 
-PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "fivedaysai-prd-sandbox-317383")
+PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "cancer-coscientist-graphagents")
 SPANNER_INSTANCE = os.getenv("SPANNER_INSTANCE", "primekg-instance-dev")
 SPANNER_DB = os.getenv("SPANNER_DATABASE", "primekg-database")
 BQ_DATASET = os.getenv("BQ_DATASET", "primekg_analytics_dev")

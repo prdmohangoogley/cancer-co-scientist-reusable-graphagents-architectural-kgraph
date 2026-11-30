@@ -2,7 +2,7 @@
 
 **Status**: Approved / In Implementation  
 **Tier**: Graph Agent Worker Tier (`packages/graphagent/`)  
-**Target Agent Engine**: `projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720`  
+**Target Agent Engine**: `projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744`  
 **Governing Guidelines**: `DOC-01` (AI Agent Quality Engineering), `DOC-08` (Context Engineering for Stateful Agents), `DOC-09` (Platform-Native State Management)
 
 ---

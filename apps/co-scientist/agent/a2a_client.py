@@ -66,7 +66,7 @@ class GraphAgentA2AClient:
     def __init__(
         self,
         graph_agent_resource_id: Optional[str] = None,
-        project_id: str = "fivedaysai-prd-sandbox-317383",
+        project_id: str = "cancer-coscientist-graphagents",
         location: str = "us-east1",
     ) -> None:
         self.project_id = project_id

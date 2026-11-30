@@ -3,7 +3,7 @@
 > **Author**: Antigravity  
 > **Status**: Approved & Active  
 > **Governing Standards**: DOC-01 (Observability & Evaluation), DOC-02 (ZAA), DOC-03 (Protocol Stack), DOC-08 (Memory Bank), DOC-09 (Native State)  
-> **Target Environment**: `projects/fivedaysai-prd-sandbox-317383/locations/us-east1/reasoningEngines/4359942935643422720` (Graph Agent) & `6824256356745216000` (Lead Orchestrator)
+> **Target Environment**: `projects/cancer-coscientist-graphagents/locations/us-east1/reasoningEngines/4976960273848991744` (Graph Agent) & `2344606291650936832` (Lead Orchestrator)
 
 ---
 
@@ -25,9 +25,9 @@ Initial observability inspections in the Google Cloud Vertex AI Agent Platform C
 - Bind Google Cloud Trace (`CloudTraceSpanExporter`) and Google Cloud Monitoring (`MetricServiceClient` / `CloudMonitoringMetricsExporter`) with exact GCP resource descriptor:
   - Resource Type: `aiplatform.googleapis.com/ReasoningEngine`
   - Labels:
-    - `resource_container`: `projects/301802433103` (or `projects/fivedaysai-prd-sandbox-317383`)
+    - `resource_container`: `projects/997471277090` (or `projects/cancer-coscientist-graphagents`)
     - `location`: `us-east1`
-    - `reasoning_engine_id`: Deployed Agent Engine ID (`4359942935643422720` or `6824256356745216000`)
+    - `reasoning_engine_id`: Deployed Agent Engine ID (`4976960273848991744` or `2344606291650936832`)
 - Standardize all metric descriptors to OpenTelemetry GenAI v2.6.0 semantic conventions:
   - `gen_ai.client.token.usage` (Histogram, tokens: input, output, cached)
   - `gen_ai.client.operation.duration` (Histogram, seconds)
@@ -46,7 +46,7 @@ Initial observability inspections in the Google Cloud Vertex AI Agent Platform C
 ### Step 3: Connect Native Memory Bank API (`memory_bank.py`)
 - Implement `sync_to_vertex_memory_bank()` using `google.cloud.aiplatform_v1beta1.MemoryBankServiceClient`.
 - When clinical mutations, biomarkers, and therapeutic hypotheses are consolidated, write each item as an `aiplatform_v1beta1.Memory` entity under the Reasoning Engine parent:
-  `projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720`
+  `projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744`
 - Ensure the console **Memories** tab reflects real patient cases (e.g. `EGFR T790M`, `Osimertinib`, `FLAURA Phase III`).
 
 ### Step 4: Connect Native Evaluation API (`run_vertex_eval_bench.py`)
@@ -61,7 +61,7 @@ Initial observability inspections in the Google Cloud Vertex AI Agent Platform C
 - Ensure experiments and evaluation scorecards are visible in the Vertex AI Experiments / Evaluation console.
 
 ### Step 5: Execute Live Benchmark Suite (`benchmark_live_suite.py`)
-- Execute all 15 algorithms across the 4 families (Discrete, Structural, Continuous, Temporal) against live Reasoning Engine `4359942935643422720`.
+- Execute all 15 algorithms across the 4 families (Discrete, Structural, Continuous, Temporal) against live Reasoning Engine `4976960273848991744`.
 - Verify non-zero metrics across all 7 console surfaces:
   1. **Dashboard / Overview**: Invocations > 0, Token throughput > 0, Active latency.
   2. **Traces**: Full trace trees displaying agent reasoning and tool executions.

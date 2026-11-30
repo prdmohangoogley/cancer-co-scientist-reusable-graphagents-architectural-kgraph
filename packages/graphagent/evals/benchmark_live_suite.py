@@ -6,7 +6,7 @@ Implements Phase 12 requirements:
    - oncology_evaluator
    - vais-query-reasoning-engine
 2. Executes 3+ sequential dialogue turns per session across all 15 cases in the algorithm matrix.
-3. Invokes deployed Reasoning Engine 4359942935643422720 via native streamQuery REST endpoint.
+3. Invokes deployed Reasoning Engine 4976960273848991744 via native streamQuery REST endpoint.
 4. Performs pre-turn retrieval hook (memories:retrieve) and post-session consolidation (memories:generate LRO).
 5. Emits OpenTelemetry GenAI v2.6.0 semantic metrics and Cloud Trace spans.
 6. Invokes register_gea_experiments.py to record run results into the 4 experiment categories.
@@ -57,11 +57,11 @@ from agent.memory_bank import (
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("benchmark_live_suite")
 
-PROJECT_ID = os.getenv("GCP_PROJECT") or "fivedaysai-prd-sandbox-317383"
-PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+PROJECT_ID = os.getenv("GCP_PROJECT") or "cancer-coscientist-graphagents"
+PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
 LOCATION = os.getenv("GEA_REGION") or "us-east1"
-GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID") or "4359942935643422720"
-ORCHESTRATOR_ID = os.getenv("GEA_ORCHESTRATOR_ID") or "6824256356745216000"
+GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID") or "4976960273848991744"
+ORCHESTRATOR_ID = os.getenv("GEA_ORCHESTRATOR_ID") or "2344606291650936832"
 
 # Multi-turn benchmark sessions mapped to authentic clinical identities
 BENCHMARK_SESSIONS = [

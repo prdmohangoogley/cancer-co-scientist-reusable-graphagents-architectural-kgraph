@@ -3,9 +3,9 @@
 **Milestone**: Phase 12 — GEA Agent Platform Dashboard Categorized Experiments, Distributed Traces, Tool Metrics & Native Memory Bank Synchronization  
 **Status**: APPROVED & ARCHITECTED  
 **Governing Architecture MCP**: [gea-agents-arch-guidelines-mcp-server](https://github.com/prdmohangoogley/gea-agents-arch-guidelines-mcp-server)  
-**Target GCP Project**: `fivedaysai-prd-sandbox-317383` (Project Number: `301802433103`, Region: `us-east1`)  
-**Target Agent Engine Resource**: `projects/301802433103/locations/us-east1/agentEngines/4359942935643422720` (`cancer-co-scientist-graph-agent`)  
-**Deployed Lead Orchestrator**: `projects/301802433103/locations/us-east1/reasoningEngines/7288443777713176576` (`cancer-co-scientist-lead-orchestrator`)  
+**Target GCP Project**: `cancer-coscientist-graphagents` (Project Number: `997471277090`, Region: `us-east1`)  
+**Target Agent Engine Resource**: `projects/997471277090/locations/us-east1/agentEngines/4976960273848991744` (`cancer-co-scientist-graph-agent`)  
+**Deployed Lead Orchestrator**: `projects/997471277090/locations/us-east1/reasoningEngines/7288443777713176576` (`cancer-co-scientist-lead-orchestrator`)  
 **Active Online Monitor**: `graph-agent-continuous-monitor` (ID: `6000202078541053952`, Sampling: 100%, Unit: Trace)  
 
 ---
@@ -120,10 +120,10 @@ The Agent Platform dashboard displays scorecards for the 4 core predefined agent
 from agentplatform import Client, types
 import pandas as pd
 
-PROJECT_ID = "fivedaysai-prd-sandbox-317383"
+PROJECT_ID = "cancer-coscientist-graphagents"
 LOCATION = "us-east1"
-AGENT_RESOURCE_NAME = "projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720"
-STAGING_BUCKET = "gs://fivedaysai-prd-sandbox-317383-vertex-agent-staging"
+AGENT_RESOURCE_NAME = "projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744"
+STAGING_BUCKET = "gs://cancer-coscientist-graphagents-vertex-agent-staging"
 
 client = Client(project=PROJECT_ID, location=LOCATION)
 
@@ -223,7 +223,7 @@ COMMON_REQUIREMENTS = [
 To populate the Memories tab metrics (*Retrieved memories count*, *Generate memories token count*, *Memory LRO latency*, *Memory mutation count*), `memory_bank.py` must invoke the native REST endpoints during query execution:
 
 ### 5.1 Endpoints
-- **Base URI**: `https://us-east1-aiplatform.googleapis.com/v1beta1/projects/301802433103/locations/us-east1/agentEngines/4359942935643422720/memories`
+- **Base URI**: `https://us-east1-aiplatform.googleapis.com/v1beta1/projects/997471277090/locations/us-east1/agentEngines/4976960273848991744/memories`
 - **Retrieve Memories**: `POST .../memories:retrieve`
   ```json
   {

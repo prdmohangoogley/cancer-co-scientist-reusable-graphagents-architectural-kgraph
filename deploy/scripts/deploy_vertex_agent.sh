@@ -3,7 +3,7 @@
 # Governed by DOC-01, DOC-02, DOC-03, DOC-08, DOC-09
 set -euo pipefail
 
-PROJECT_ID="${1:-fivedaysai-prd-sandbox-317383}"
+PROJECT_ID="${1:-cancer-coscientist-graphagents}"
 REGION="${2:-us-central1}"
 STAGING_BUCKET="${PROJECT_ID}-vertex-agent-staging"
 

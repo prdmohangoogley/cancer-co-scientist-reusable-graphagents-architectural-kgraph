@@ -2,7 +2,7 @@
 
 Executes Glass Box Trajectory Evaluation and Active Memory Bank Verification for:
 Target: cancer-co-scientist-graph-agent
-Resource: projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720
+Resource: projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744
 
 Evaluates:
 1. Native Agent Platform EvaluationRun with:

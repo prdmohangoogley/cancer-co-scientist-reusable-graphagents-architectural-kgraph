@@ -3,7 +3,7 @@
 **Milestone**: Phase 9 — Gemini Enterprise Agents Cloud Deployment, Vertex AI Agent Engine & Visual Dashboard Operations  
 **Status**: APPROVED & ARCHITECTED  
 **Governing Architecture MCP**: [gea-agents-arch-guidelines-mcp-server](https://github.com/prdmohangoogley/gea-agents-arch-guidelines-mcp-server)  
-**Target GCP Project**: `fivedaysai-prd-sandbox-317383` (Region: `us-east1`)  
+**Target GCP Project**: `cancer-coscientist-graphagents` (Region: `us-east1`)  
 **Guidelines Cited**: 
 - `DOC-01`: AI Agent Quality Engineering, Observability & Cost Engineering
 - `DOC-02`: Zero Ambient Authority (ZAA), JIT Downscoped Credentials (`PAT-1C192A`), Agentic SecOps
@@ -17,7 +17,7 @@
 
 Phase 9 establishes the comprehensive deployment architecture for the **Cancer Co-Scientist Multi-Agent System** on **Google Cloud Platform (GCP)** leveraging **Gemini Enterprise Agents (GEA)** and **Vertex AI Agent Engine / Agent Platform**.
 
-The system deploys as a **Dual-Agent Autonomous Mesh** adhering to **DOC-03 (Open AI Agent Protocol Stack)** and **DOC-04 (Deploying to Agent Runtime)** in project `fivedaysai-prd-sandbox-317383` (Region: `us-east1`):
+The system deploys as a **Dual-Agent Autonomous Mesh** adhering to **DOC-03 (Open AI Agent Protocol Stack)** and **DOC-04 (Deploying to Agent Runtime)** in project `cancer-coscientist-graphagents` (Region: `us-east1`):
 
 1. **Lead Orchestrator Agent (`cancer-co-scientist-lead-orchestrator`)**:
    - Deployed on **Vertex AI Agent Engine** (`reasoningEngines/7288443777713176576`).
@@ -234,7 +234,7 @@ When the Lead Orchestrator delegates a task to a Graph Worker:
 - Explicit query cost ceiling: `maximum_bytes_billed = 104857600` (100 MB per query), preventing runaway unbounded billing.
 
 ### 6.4 Cloud Billing Budget Alerts
-- Configured budget: **$500.00 / month** in `fivedaysai-prd-sandbox-317383`.
+- Configured budget: **$500.00 / month** in `cancer-coscientist-graphagents`.
 - Alert thresholds configured at:
   - **50% ($250)**: Informational notification to FinOps channel.
   - **80% ($400)**: Warning alert to precision oncology devops.
@@ -301,7 +301,7 @@ resource "google_vertex_ai_reasoning_engine" "lead_orchestrator" {
 ### 7.3 Step-by-Step Dual-Agent Deployment Runbook (ADK >= v2.6.0)
 1. **Prerequisite & Staging Bucket Setup (DOC-04)**:
    ```bash
-   gcloud config set project fivedaysai-prd-sandbox-317383
+   gcloud config set project cancer-coscientist-graphagents
    export STAGING_BUCKET="gs://cancer-co-scientist-adk-staging-317383"
    gcloud storage buckets create $STAGING_BUCKET --location=us-east1 --uniform-bucket-level-access 2>/dev/null || true
    ```
@@ -310,7 +310,7 @@ resource "google_vertex_ai_reasoning_engine" "lead_orchestrator" {
    - Delete older engine:
      ```python
      from vertexai.preview import reasoning_engines
-     reasoning_engines.ReasoningEngine("projects/301802433103/locations/us-east1/reasoningEngines/7288443777713176576").delete()
+     reasoning_engines.ReasoningEngine("projects/997471277090/locations/us-east1/reasoningEngines/7288443777713176576").delete()
      ```
 
 3. **Deploy Autonomous Graph Agent (`packages/graphagent`) via `AdkApp`**:
@@ -320,7 +320,7 @@ resource "google_vertex_ai_reasoning_engine" "lead_orchestrator" {
      ```bash
      python deploy/scripts/deploy_dual_gea_agents.py --agent=graph_agent
      ```
-   - Captures output: `projects/301802433103/locations/us-east1/reasoningEngines/<GRAPH_AGENT_ID>`.
+   - Captures output: `projects/997471277090/locations/us-east1/reasoningEngines/<GRAPH_AGENT_ID>`.
 
 4. **Deploy Lead Orchestrator (`apps/co-scientist`) via `AdkApp`**:
    - Configured with `GRAPH_AGENT_RESOURCE_ID` pointing to the deployed Graph Agent Reasoning Engine.
@@ -332,10 +332,10 @@ resource "google_vertex_ai_reasoning_engine" "lead_orchestrator" {
      ```bash
      python deploy/scripts/deploy_dual_gea_agents.py --agent=lead_orchestrator --graph-agent-id=<GRAPH_AGENT_ID>
      ```
-   - Captures output: `projects/301802433103/locations/us-east1/reasoningEngines/<ORCHESTRATOR_ID>`.
+   - Captures output: `projects/997471277090/locations/us-east1/reasoningEngines/<ORCHESTRATOR_ID>`.
 
 5. **Verify Deployment & Open GCP Agent Platform Dashboard**:
-   - Access Agent Platform Registry: `https://pantheon.corp.google.com/agent-platform/agent-registry/agents/us-east1/cancer-co-scientist-lead-orchestrator/observability?project=fivedaysai-prd-sandbox-317383`
+   - Access Agent Platform Registry: `https://pantheon.corp.google.com/agent-platform/agent-registry/agents/us-east1/cancer-co-scientist-lead-orchestrator/observability?project=cancer-coscientist-graphagents`
    - Verify both agents (`cancer-co-scientist-lead-orchestrator` and `cancer-co-scientist-graph-agent`) appear in the registry.
    - Test Playground tab, Tools tab, Overview tab, Evaluation tab, Memories tab, Traces, and Logs.
    - **Strict Invariant**: Zero Cloud Run services deployed; all computation and interaction execute on native Vertex AI Agent Engine.

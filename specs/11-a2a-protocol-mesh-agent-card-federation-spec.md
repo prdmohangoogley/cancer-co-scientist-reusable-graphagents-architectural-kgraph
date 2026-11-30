@@ -3,7 +3,7 @@
 **Milestone**: Phase 11 — A2A Protocol Mesh, Agent Card Federation & Dual GEA Runtime Integration  
 **Status**: APPROVED & ARCHITECTED  
 **Governing Architecture MCP**: [gea-agents-arch-guidelines-mcp-server](https://github.com/prdmohangoogley/gea-agents-arch-guidelines-mcp-server)  
-**Target GCP Project**: `fivedaysai-prd-sandbox-317383` (Region: `us-east1`)  
+**Target GCP Project**: `cancer-coscientist-graphagents` (Region: `us-east1`)  
 **Guidelines Cited**: 
 - `DOC-01`: AI Agent Quality Engineering & Observability
 - `DOC-02`: Zero Ambient Authority (ZAA) & Agentic SecOps

@@ -284,7 +284,7 @@ If both commands return `Query Source: spanner_graph` and `Query Source: bigquer
 
 ## 📊 Live Invocation Benchmarks & Performance Stats
 
-The following benchmarks demonstrate live query execution across **Cloud Spanner Graph**, **BigQuery**, and the **Lead Orchestrator** against Google Cloud project `fivedaysai-prd-sandbox-317383`:
+The following benchmarks demonstrate live query execution across **Cloud Spanner Graph**, **BigQuery**, and the **Lead Orchestrator** against Google Cloud project `cancer-coscientist-graphagents`:
 
 | Layer / Query Target | Storage Backend | Query Type | Live Latency | Status & Source |
 | :--- | :--- | :--- | :--- | :--- |

@@ -1,7 +1,7 @@
 variable "project_id" {
   description = "The Google Cloud Project ID"
   type        = string
-  default     = "fivedaysai-prd-sandbox-317383"
+  default     = "cancer-coscientist-graphagents"
 }
 
 variable "region" {

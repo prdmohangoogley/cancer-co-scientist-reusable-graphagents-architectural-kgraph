@@ -52,11 +52,11 @@ from packages.graphagent.observability.telemetry import (
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("gea_native_experiments")
 
-PROJECT_ID = os.getenv("GCP_PROJECT") or "fivedaysai-prd-sandbox-317383"
-PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+PROJECT_ID = os.getenv("GCP_PROJECT") or "cancer-coscientist-graphagents"
+PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
 LOCATION = os.getenv("GEA_REGION") or "us-east1"
 STAGING_BUCKET = os.getenv("STAGING_BUCKET") or f"gs://{PROJECT_ID}-vertex-agent-staging"
-GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID") or "4359942935643422720"
+GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID") or "4976960273848991744"
 GRAPH_AGENT_MODEL = os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon")
 ORCHESTRATOR_MODEL = os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon")
 JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon")

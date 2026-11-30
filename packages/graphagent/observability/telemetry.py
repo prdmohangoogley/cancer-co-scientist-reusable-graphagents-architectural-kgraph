@@ -137,9 +137,9 @@ def init_telemetry(service_name: str = "cancer-co-scientist-lead-orchestrator") 
     global _TRACER_INITIALIZED
 
     if not _TRACER_INITIALIZED:
-        project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "fivedaysai-prd-sandbox-317383"
-        project_number = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
-        reasoning_engine_id = os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+        project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "cancer-coscientist-graphagents"
+        project_number = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
+        reasoning_engine_id = os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
         region = os.getenv("GEA_REGION", "us-east1")
 
         resource = Resource.create({
@@ -230,9 +230,9 @@ def emit_cloud_monitoring_metric(
     if not client:
         return False
 
-    project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "fivedaysai-prd-sandbox-317383"
+    project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "cancer-coscientist-graphagents"
     project_name = f"projects/{project_id}"
-    reasoning_engine_id = os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+    reasoning_engine_id = os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
     region = os.getenv("GEA_REGION", "us-east1")
 
     try:
@@ -285,7 +285,7 @@ def get_cloud_logger():
     if _CLOUD_LOGGER is None:
         try:
             from google.cloud import logging as gcp_logging
-            project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "fivedaysai-prd-sandbox-317383"
+            project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "cancer-coscientist-graphagents"
             _LOGGING_CLIENT = gcp_logging.Client(project=project_id)
             _CLOUD_LOGGER = _LOGGING_CLIENT.logger("aiplatform.googleapis.com/reasoning_engine")
         except Exception as e:
@@ -319,7 +319,7 @@ def emit_cloud_log(
         payload = {
             "message": sanitized_message,
             "agent": "cancer-co-scientist-lead-orchestrator",
-            "reasoning_engine_id": os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720"),
+            "reasoning_engine_id": os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744"),
             "region": os.getenv("GEA_REGION", "us-east1"),
             "timestamp": time.time(),
         }
@@ -569,8 +569,8 @@ def trace_span(
     """
     tracer = get_tracer()
     with tracer.start_as_current_span(name) as span:
-        project_number = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
-        reasoning_engine_id = os.getenv("GEA_REASONING_ENGINE_ID", "4359942935643422720")
+        project_number = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
+        reasoning_engine_id = os.getenv("GEA_REASONING_ENGINE_ID", "4976960273848991744")
         region = os.getenv("GEA_REGION", "us-east1")
 
         span.set_attribute("gcp.vertex.agent.workflow_type", workflow_type)

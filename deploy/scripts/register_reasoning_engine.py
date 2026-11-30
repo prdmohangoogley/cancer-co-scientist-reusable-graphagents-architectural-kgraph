@@ -60,8 +60,8 @@ def register_agent(project_id: str, location: str, staging_bucket: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Register Cancer Co-Scientist with Vertex AI")
-    parser.add_argument("--project", default="fivedaysai-prd-sandbox-317383", help="GCP Project ID")
+    parser.add_argument("--project", default="cancer-coscientist-graphagents", help="GCP Project ID")
     parser.add_argument("--location", default="us-central1", help="GCP Region")
-    parser.add_argument("--bucket", default="fivedaysai-prd-sandbox-317383-vertex-agent-staging", help="Staging GCS Bucket")
+    parser.add_argument("--bucket", default="cancer-coscientist-graphagents-vertex-agent-staging", help="Staging GCS Bucket")
     args = parser.parse_args()
     register_agent(args.project, args.location, args.bucket)

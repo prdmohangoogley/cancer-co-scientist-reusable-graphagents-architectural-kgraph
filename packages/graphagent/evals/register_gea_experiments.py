@@ -20,9 +20,9 @@ import google.cloud.aiplatform as aip
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("register_gea_experiments")
 
-PROJECT_ID = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "fivedaysai-prd-sandbox-317383"
+PROJECT_ID = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "cancer-coscientist-graphagents"
 LOCATION = os.getenv("GEA_REGION") or "us-east1"
-AGENT_ENGINE_ID = os.getenv("GEA_REASONING_ENGINE_ID") or "4359942935643422720"
+AGENT_ENGINE_ID = os.getenv("GEA_REASONING_ENGINE_ID") or "4976960273848991744"
 
 EXPERIMENT_CATEGORIES = {
     "graph-agent-discrete-algorithms": {
@@ -117,7 +117,7 @@ def register_category_experiment(
 
     combined_params = {
         "agent_engine_id": AGENT_ENGINE_ID,
-        "engine_resource": f"projects/301802433103/locations/{LOCATION}/agentEngines/{AGENT_ENGINE_ID}",
+        "engine_resource": f"projects/997471277090/locations/{LOCATION}/agentEngines/{AGENT_ENGINE_ID}",
         "runtime_region": LOCATION,
         "model": os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"),
         "orchestrator_model": os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon"),
@@ -172,7 +172,7 @@ def register_all_categorized_experiments(
 if __name__ == "__main__":
     print("================================================================================")
     print("🎯 REGISTERING ALL 4 CATEGORIZED EXPERIMENTS IN VERTEX AI EXPERIMENTS (SPEC 12)")
-    print(f"Target Agent Engine: projects/301802433103/locations/{LOCATION}/agentEngines/{AGENT_ENGINE_ID}")
+    print(f"Target Agent Engine: projects/997471277090/locations/{LOCATION}/agentEngines/{AGENT_ENGINE_ID}")
     print("================================================================================")
     runs = register_all_categorized_experiments()
     print("\n--------------------------------------------------------------------------------")

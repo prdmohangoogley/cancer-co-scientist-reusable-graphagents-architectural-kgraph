@@ -27,7 +27,7 @@ from vertexai.preview import reasoning_engines
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("populate_console_telemetry")
 
-PROJECT_ID = "fivedaysai-prd-sandbox-317383"
+PROJECT_ID = "cancer-coscientist-graphagents"
 LOCATION = "us-east1"
 
 # Import telemetry helpers
@@ -192,8 +192,8 @@ def query_reasoning_engine_stream(
 
 
 def populate_telemetry(
-    orchestrator_resource_id: str = "projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000",
-    graph_agent_resource_id: str = "projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720",
+    orchestrator_resource_id: str = "projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832",
+    graph_agent_resource_id: str = "projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744",
 ) -> None:
     """Executes live multi-turn sessions against both deployed Gemini Enterprise Agents."""
     logger.info("================================================================================")
@@ -301,12 +301,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--orchestrator-id",
-        default="projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000",
+        default="projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832",
         help="Lead Orchestrator Reasoning Engine ID",
     )
     parser.add_argument(
         "--graph-agent-id",
-        default="projects/301802433103/locations/us-east1/reasoningEngines/4359942935643422720",
+        default="projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744",
         help="Graph Agent Reasoning Engine ID",
     )
     args = parser.parse_args()

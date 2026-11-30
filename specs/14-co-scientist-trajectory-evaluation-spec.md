@@ -2,7 +2,7 @@
 
 **Status**: Approved / In Implementation  
 **Tier**: Orchestration Tier (`apps/co-scientist/`)  
-**Target Agent Engine**: `projects/301802433103/locations/us-east1/reasoningEngines/6824256356745216000`  
+**Target Agent Engine**: `projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832`  
 **Governing Guidelines**: `DOC-01` (AI Agent Quality Engineering), `DOC-02` (ZAA & Agentic SecOps), `DOC-03` (Open AI Agent Protocol & A2UI), `DOC-08` (Context Engineering for Stateful Agents), `DOC-09` (Platform-Native State Management)
 
 ---

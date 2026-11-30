@@ -40,9 +40,9 @@ from packages.graphagent.observability.telemetry import (
 )
 
 
-PROJECT_ID = os.getenv("GCP_PROJECT") or "fivedaysai-prd-sandbox-317383"
+PROJECT_ID = os.getenv("GCP_PROJECT") or "cancer-coscientist-graphagents"
 LOCATION = os.getenv("GEA_REGION") or "us-east1"
-REASONING_ENGINE_ID = os.getenv("GEA_REASONING_ENGINE_ID") or "6824256356745216000"
+REASONING_ENGINE_ID = os.getenv("GEA_REASONING_ENGINE_ID") or "2344606291650936832"
 
 print(f"================================================================================")
 print(f"🔬 Cancer Co-Scientist: Vertex AI Rapid Evaluation Bench (DOC-01 / Spec 10)")

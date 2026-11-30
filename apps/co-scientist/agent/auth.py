@@ -48,7 +48,7 @@ def get_jwt_secret() -> str:
         return _CACHED_JWT_SECRET
 
     # 2. Query Google Cloud Secret Manager if available
-    project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "fivedaysai-prd-sandbox-317383"
+    project_id = os.getenv("GCP_PROJECT") or os.getenv("GOOGLE_CLOUD_PROJECT") or "cancer-coscientist-graphagents"
     try:
         from google.cloud import secretmanager
         client = secretmanager.SecretManagerServiceClient()

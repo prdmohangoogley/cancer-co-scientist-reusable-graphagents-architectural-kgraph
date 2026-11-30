@@ -264,7 +264,7 @@ class CancerCoScientistOrchestrator:
         self.vis_agent = GraphVisualizationAgent()
         self.gea_resource_id = os.getenv(
             "GEA_REASONING_ENGINE_RESOURCE",
-            "projects/301802433103/locations/us-east1/reasoningEngines/7288443777713176576",
+            "projects/997471277090/locations/us-east1/reasoningEngines/7288443777713176576",
         )
         self.use_gea = os.getenv("USE_GEA_AGENT_ENGINE", "true").lower() in ("true", "1", "yes")
         self._gea_engine = None
@@ -278,7 +278,7 @@ class CancerCoScientistOrchestrator:
                 import vertexai
                 from vertexai.preview import reasoning_engines
                 vertexai.init(
-                    project=os.getenv("GCP_PROJECT", "fivedaysai-prd-sandbox-317383"),
+                    project=os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents"),
                     location=os.getenv("GEA_REGION", "us-east1"),
                 )
                 self._gea_engine = reasoning_engines.ReasoningEngine(self.gea_resource_id)

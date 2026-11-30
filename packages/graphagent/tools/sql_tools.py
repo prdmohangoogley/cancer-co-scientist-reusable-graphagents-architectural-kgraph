@@ -24,7 +24,7 @@ class BigQueryAnalyticsTool:
 
     def __init__(
         self,
-        project_id: str = "fivedaysai-prd-sandbox-317383",
+        project_id: str = "cancer-coscientist-graphagents",
         dataset_id: str = "primekg_analytics_dev",
         use_mock: bool = False,
     ) -> None:

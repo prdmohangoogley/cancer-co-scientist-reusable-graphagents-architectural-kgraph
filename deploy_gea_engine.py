@@ -9,9 +9,9 @@ from typing import Any, Dict, List, Optional, Iterator
 import vertexai
 from vertexai.preview import reasoning_engines
 
-PROJECT_ID = 'fivedaysai-prd-sandbox-317383'
+PROJECT_ID = 'cancer-coscientist-graphagents'
 LOCATION = 'us-east1'
-STAGING_BUCKET = 'gs://fivedaysai-prd-sandbox-317383-vertex-agent-staging'
+STAGING_BUCKET = 'gs://cancer-coscientist-graphagents-vertex-agent-staging'
 
 print(f"Initializing Vertex AI for {PROJECT_ID} in {LOCATION}...")
 vertexai.init(project=PROJECT_ID, location=LOCATION, staging_bucket=STAGING_BUCKET)
@@ -31,7 +31,7 @@ class CancerCoScientistLeadOrchestrator:
     def __init__(
         self,
         model_name: str = "gemini-1.5-pro",
-        project: str = "fivedaysai-prd-sandbox-317383",
+        project: str = "cancer-coscientist-graphagents",
         location: str = "us-east1",
     ):
         self.model_name = model_name

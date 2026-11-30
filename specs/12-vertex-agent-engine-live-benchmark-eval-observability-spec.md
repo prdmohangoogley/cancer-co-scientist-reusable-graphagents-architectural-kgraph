@@ -1,7 +1,7 @@
 # Spec 12: Vertex AI Agent Engine Live Observability, Native Memory Bank, Distributed Tracing & Evaluation Bench
 
 ## 1. Objective
-Achieve 100% telemetry, trace, session, memory, and evaluation population in the Google Cloud Agent Platform Console for `cancer-co-scientist-graph-agent` (Engine ID: `4359942935643422720`, Location: `us-east1`, Project: `fivedaysai-prd-sandbox-317383`).
+Achieve 100% telemetry, trace, session, memory, and evaluation population in the Google Cloud Agent Platform Console for `cancer-co-scientist-graph-agent` (Engine ID: `4976960273848991744`, Location: `us-east1`, Project: `cancer-coscientist-graphagents`).
 
 ## 2. Architectural Remediation Modules
 
@@ -9,10 +9,10 @@ Achieve 100% telemetry, trace, session, memory, and evaluation population in the
 - Upgrade OpenTelemetry instrumentation to conform strictly to ADK >= v2.6.0 GenAI conventions.
 - Configure `CloudTraceSpanExporter` with mandatory resource attributes:
   - `gcp.resource_type`: `"aiplatform.googleapis.com/ReasoningEngine"`
-  - `aiplatform.googleapis.com/reasoning_engine_id`: `"4359942935643422720"`
+  - `aiplatform.googleapis.com/reasoning_engine_id`: `"4976960273848991744"`
   - `service.name`: `"cancer-co-scientist-graph-agent"`
   - `cloud.region`: `"us-east1"`
-  - `gcp.project_id`: `"fivedaysai-prd-sandbox-317383"`
+  - `gcp.project_id`: `"cancer-coscientist-graphagents"`
 - Replace custom metric names with canonical OTel GenAI metrics:
   - `gen_ai.client.token.usage` (attributes: `gen_ai.token.type`, `gen_ai.response.model`)
   - `gen_ai.client.operation.duration` (attributes: `gen_ai.operation.name`, `gen_ai.request.model`)
@@ -23,7 +23,7 @@ Achieve 100% telemetry, trace, session, memory, and evaluation population in the
 - Implement dual-write architecture:
   1. Internal Cloud Spanner tables for relational graph persistence.
   2. Native GCP Agent Engine Memory Bank REST/gRPC API:
-     - Endpoint: `https://us-east1-aiplatform.googleapis.com/v1beta1/projects/301802433103/locations/us-east1/agentEngines/4359942935643422720/memories`
+     - Endpoint: `https://us-east1-aiplatform.googleapis.com/v1beta1/projects/997471277090/locations/us-east1/agentEngines/4976960273848991744/memories`
      - Methods: `create_memory`, `list_memories`, `generate_memories`.
 - When consolidating clinical entities (e.g. EGFR T790M, Osimertinib, PI3K-AKT-mTOR), automatically invoke `create_memory(fact=..., scope=...)` so records appear in the Memories tab.
 

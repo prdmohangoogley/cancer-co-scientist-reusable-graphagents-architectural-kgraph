@@ -3,7 +3,7 @@
 **Status**: ACTIVE  
 **Upstream Server**: [gea-agents-arch-guidelines-mcp-server](https://github.com/prdmohangoogley/gea-agents-arch-guidelines-mcp-server)  
 **Local Path**: `/Users/prdmohan/ge_spark_workspace/projects/architecture_best_practices_mcp`  
-**GCP Project**: `fivedaysai-prd-sandbox-317383`  
+**GCP Project**: `cancer-coscientist-graphagents`  
 **Spanner Instance**: `gea-arch-guidelines-spanner` (`arch_guidelines_graph`)  
 **BigQuery Dataset**: `gea_arch_guidelines_analytics`
 
@@ -100,7 +100,7 @@ uv run nl2kg-pipeline load --project-id your-gcp-project
           "stdio"
         ],
         "env": {
-          "GCP_PROJECT_ID": "fivedaysai-prd-sandbox-317383",
+          "GCP_PROJECT_ID": "cancer-coscientist-graphagents",
           "SPANNER_INSTANCE_ID": "gea-arch-guidelines-spanner",
           "SPANNER_DATABASE_ID": "arch_guidelines_graph",
           "BQ_DATASET_ID": "gea_arch_guidelines_analytics",

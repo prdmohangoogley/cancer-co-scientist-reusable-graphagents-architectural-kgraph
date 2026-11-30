@@ -26,7 +26,7 @@ graph TD
         MIMS["MIMS Harvard PrimeKG Repository"]
     end
 
-    subgraph GCPInfrastructure["Google Cloud Platform [fivedaysai-prd-sandbox-317383]"]
+    subgraph GCPInfrastructure["Google Cloud Platform [cancer-coscientist-graphagents]"]
         RunnerVM["GCE Staging Runner [e2-standard-2 / 100GB SSD]"]
         RunnerSA["ZAA Scoped SA [primekg-staging-runner-sa]"]
         
@@ -58,7 +58,7 @@ graph TD
 
 | Variable | Target Value | Description |
 | :--- | :--- | :--- |
-| `GCP_PROJECT_ID` | `fivedaysai-prd-sandbox-317383` | Active Google Cloud project |
+| `GCP_PROJECT_ID` | `cancer-coscientist-graphagents` | Active Google Cloud project |
 | `GCS_PRIMEKG_BUCKET` | `cancer-co-scientist-primekg-data-landingzone-<unique-id-number>` | US Multi-regional GCS landing zone bucket with unique numeric postfix |
 | `GCS_LOCATION` | `US` | Multi-regional bucket location for global replication |
 | `GCE_MACHINE_TYPE` | `e2-standard-2` | 2 vCPUs, 8 GB RAM, high-throughput network egress/ingress |

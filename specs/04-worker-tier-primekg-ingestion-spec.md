@@ -134,7 +134,7 @@ The pipeline implements streaming data ingestion with the following capabilities
 5. **Execution CLI**:
    ```bash
    uv run python -m packages.graphagent.data_loaders.primekg_loader \
-     --project-id fivedaysai-prd-sandbox-317383 \
+     --project-id cancer-coscientist-graphagents \
      --spanner-instance primekg-instance-dev \
      --spanner-database primekg-database \
      --bq-dataset primekg_analytics_dev \
