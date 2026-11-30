@@ -8,12 +8,12 @@ import sys
 from google.cloud import aiplatform_v1beta1
 from google.cloud.aiplatform_v1beta1.types import online_evaluator, evaluation_service
 
-PROJECT_ID = "fivedaysai-prd-sandbox-317383"
-PROJECT_NUMBER = "301802433103"
-LOCATION = "us-east1"
+PROJECT_ID = os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents")
+PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
+LOCATION = os.getenv("GEA_REGION", "us-east1")
 
-LEAD_ORCHESTRATOR_ID = os.getenv("GEA_LEAD_ORCHESTRATOR_ID", "6824256356745216000")
-GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4359942935643422720")
+LEAD_ORCHESTRATOR_ID = os.getenv("GEA_LEAD_ORCHESTRATOR_ID", "2344606291650936832")
+GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4976960273848991744")
 
 PREDEFINED_METRICS = [
     "tool_use_quality_v1",

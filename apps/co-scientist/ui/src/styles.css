@@ -2119,3 +2119,457 @@ body {
 }
 
 
+
+/* ============================================================================
+ * Live Vertex AI Agent Engine Trace, EvidenceDrawer & ConfirmationDialog A2UI
+ * ============================================================================ */
+
+.agent-selector-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.agent-selector-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.agent-target-select {
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.agent-live-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+}
+
+.chip-showcase {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.25)) !important;
+  border-color: rgba(129, 140, 248, 0.6) !important;
+  color: #f8fafc !important;
+  font-weight: 600;
+}
+
+.agent-engine-trace-card {
+  border-left: 4px solid #34d399;
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.ae-live-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+}
+
+.ae-live-badge.live {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.ae-live-badge.fallback {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.ae-disclosure {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  background: rgba(2, 6, 23, 0.45);
+}
+
+.ae-disclosure > summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.ae-narrative-body {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+}
+
+.ae-tool-list {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ae-tool-item {
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.ae-tool-item > summary {
+  cursor: pointer;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.78rem;
+  color: #a5b4fc;
+}
+
+.ae-code-block {
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border-radius: 6px;
+  background: #020617;
+  color: #cbd5e1;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.74rem;
+  overflow-x: auto;
+  max-height: 240px;
+}
+
+/* EvidenceDrawer */
+.evidence-drawer-card {
+  border-left: 4px solid #60a5fa;
+}
+
+.evidence-summary {
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.evidence-citation-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.evidence-citation-item {
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.evidence-citation-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.evidence-pmid-badge {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.18);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.evidence-year {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.evidence-citation-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 0.25rem;
+}
+
+.evidence-citation-snippet {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+/* ConfirmationDialog (HITL) */
+.confirmation-dialog-card {
+  border-left: 4px solid #f59e0b;
+  background: rgba(30, 27, 20, 0.75);
+}
+
+.confirmation-dialog-card.risk-high,
+.confirmation-dialog-card.risk-critical {
+  border-left-color: #ef4444;
+}
+
+.hitl-status-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+}
+
+.hitl-status-badge.status-pending {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+}
+
+.hitl-status-badge.status-approved {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+}
+
+.hitl-status-badge.status-rejected {
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+}
+
+.hitl-proposed-action {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f8fafc;
+  margin: 0.5rem 0 0.35rem;
+}
+
+.hitl-rationale {
+  font-size: 0.83rem;
+  color: #cbd5e1;
+  margin: 0 0 0.75rem;
+}
+
+.hitl-feedback {
+  font-size: 0.8rem;
+  color: #93c5fd;
+  min-height: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.hitl-actions-row {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.btn-hitl-approve {
+  background: #10b981;
+  color: #022c22;
+  border: none;
+  border-radius: 8px;
+  padding: 0.45rem 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-hitl-reject {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 8px;
+  padding: 0.45rem 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-hitl-approve:disabled,
+.btn-hitl-reject:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============================================================================
+ * Material Design 3 (M3) Tonal Surface, Shape, Typography & State-Layer System
+ * ============================================================================ */
+
+:root {
+  --md-sys-color-background: #111318;
+  --md-sys-color-surface: #111318;
+  --md-sys-color-surface-container-low: #191c20;
+  --md-sys-color-surface-container: #1d2024;
+  --md-sys-color-surface-container-high: #282a2f;
+  --md-sys-color-surface-container-highest: #33353a;
+  --md-sys-color-on-surface: #e2e2e9;
+  --md-sys-color-on-surface-variant: #c4c6d0;
+  --md-sys-color-primary: #a8c7fa;
+  --md-sys-color-on-primary: #062e6f;
+  --md-sys-color-primary-container: #0842a0;
+  --md-sys-color-on-primary-container: #d3e3fd;
+  --md-sys-color-secondary-container: #394457;
+  --md-sys-color-on-secondary-container: #d7e3f7;
+  --md-sys-color-tertiary: #6dd58c;
+  --md-sys-color-tertiary-container: #0f5223;
+  --md-sys-color-error: #f2b8b5;
+  --md-sys-color-error-container: #8c1d18;
+  --md-sys-color-outline: #8e9099;
+  --md-sys-color-outline-variant: #44474e;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+}
+
+body {
+  background-color: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-surface);
+  font-family: 'Google Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* M3 Top App Bar */
+.app-header {
+  background: var(--md-sys-color-surface-container);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+/* M3 Navigation Drawer & Side Sheets */
+.sidebar-left,
+.drawer-right {
+  background: var(--md-sys-color-surface-container-low);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+/* M3 Elevated & Outlined Cards */
+.a2ui-card,
+.direct-link-card,
+.recall-metrics-card {
+  background: var(--md-sys-color-surface-container);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+              border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.direct-link-card:hover {
+  background: var(--md-sys-color-surface-container-high);
+  border-color: var(--md-sys-color-primary);
+}
+
+/* M3 Filled & Tonal Pill Buttons */
+.btn-primary,
+.btn-new-session,
+.btn-hitl-approve {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  border-radius: var(--md-sys-shape-corner-full);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: filter 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms ease;
+}
+
+.btn-primary:hover,
+.btn-new-session:hover,
+.btn-hitl-approve:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.25);
+}
+
+.btn-hud,
+.btn-ghost,
+.btn-hitl-reject {
+  border-radius: var(--md-sys-shape-corner-full);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.btn-hud:hover,
+.btn-ghost:hover {
+  background: var(--md-sys-color-surface-container-highest);
+  border-color: var(--md-sys-color-primary);
+}
+
+/* M3 Assist & Suggestion Chips */
+.chip-prompt {
+  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.375rem 0.85rem;
+  transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms ease;
+}
+
+.chip-prompt:hover {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  border-color: var(--md-sys-color-primary);
+}
+
+.chip-showcase {
+  background: var(--md-sys-color-primary-container) !important;
+  color: var(--md-sys-color-on-primary-container) !important;
+  border-color: var(--md-sys-color-primary) !important;
+}
+
+/* M3 Outlined Text Fields & Selects */
+.inquiry-form input,
+.agent-target-select,
+.sidebar-search input {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+
+.inquiry-form input:focus,
+.agent-target-select:focus,
+.sidebar-search input:focus {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
+  border-color: var(--md-sys-color-primary);
+}
+
+/* M3 Dialogs */
+.modal-card {
+  background: var(--md-sys-color-surface-container-high);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+}
+
+/* M3 Accessible Focus Ring */
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* M3 Agent Engine Live Card & Disclosures */
+.agent-engine-trace-card {
+  background: var(--md-sys-color-surface-container);
+  border-left: 4px solid var(--md-sys-color-tertiary);
+}
+
+.ae-disclosure {
+  background: var(--md-sys-color-surface-container-low);
+  border-color: var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+}
+
+.ae-disclosure[open] {
+  border-color: var(--md-sys-color-primary);
+}

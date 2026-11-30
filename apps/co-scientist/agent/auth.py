@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
-from fastapi import Depends, HTTPException, Security, status
+from fastapi import Depends, Header, HTTPException, Security, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
@@ -298,8 +298,21 @@ _bearer_security = HTTPBearer(auto_error=False)
 
 async def get_current_user(
     auth_credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_security),
+    x_app_authorization: Optional[str] = Header(default=None, alias="X-App-Authorization"),
 ) -> UserProfile:
-    """FastAPI dependency extracting and verifying the Bearer token."""
+    """FastAPI dependency extracting and verifying the app ZAA JWT.
+
+    Checks `X-App-Authorization` first so IAM-authenticated Cloud Run / proxy
+    requests (which occupy `Authorization` with a Google OIDC ID token) can pass
+    the app's HS256 ZAA JWT without header collision.
+    """
+    if isinstance(x_app_authorization, str) and x_app_authorization.strip():
+        token = x_app_authorization.strip()
+        if token.lower().startswith("bearer "):
+            token = token[7:].strip()
+        if token:
+            return verify_access_token(token)
+
     if not auth_credentials or not auth_credentials.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

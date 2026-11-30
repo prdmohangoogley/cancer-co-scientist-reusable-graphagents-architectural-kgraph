@@ -1,6 +1,7 @@
 # Google Cloud Secret Manager configuration for Zero Ambient Authority (DOC-02)
 
 resource "google_secret_manager_secret" "jwt_secret" {
+  project   = var.project_id
   secret_id = "jwt-secret-key"
 
   replication {
@@ -16,7 +17,8 @@ resource "google_secret_manager_secret" "jwt_secret" {
 }
 
 resource "google_secret_manager_secret_iam_member" "runtime_jwt_secret_accessor" {
-  secret_id = google_secret_manager_secret.jwt_secret.id
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.jwt_secret.secret_id
   role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:agent-runtime-sa@fivedaysai-prd-sandbox-317383.iam.gserviceaccount.com"
+  member    = "serviceAccount:${google_service_account.orchestrator_sa.email}"
 }

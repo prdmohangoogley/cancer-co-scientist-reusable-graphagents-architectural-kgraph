@@ -29,6 +29,7 @@ resource "google_storage_bucket" "primekg_landingzone" {
   location                    = "US" # Multi-regional US as specified
   storage_class               = "STANDARD"
   uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
 
   versioning {
     enabled = true
@@ -94,7 +95,7 @@ resource "google_compute_firewall" "allow_ssh_iap" {
     ports    = ["22"]
   }
 
-  source_ranges = ["35.235.240.0/20", "0.0.0.0/0"]
+  source_ranges = ["35.235.240.0/20"]
 }
 
 # 4. Lightweight Compute Engine Instance with fast uplink for data acquisition
@@ -103,6 +104,12 @@ resource "google_compute_instance" "staging_runner" {
   name         = "primekg-staging-runner-${var.environment}"
   machine_type = var.machine_type
   zone         = var.zone
+
+  shielded_instance_config {
+    enable_secure_boot          = true
+    enable_vtpm                 = true
+    enable_integrity_monitoring = true
+  }
 
   boot_disk {
     initialize_params {

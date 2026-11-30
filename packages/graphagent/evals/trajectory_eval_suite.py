@@ -39,12 +39,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("graph_agent_trajectory_eval")
 
 # 1. Project Context
-PROJECT_ID = os.getenv("GCP_PROJECT", "fivedaysai-prd-sandbox-317383")
-PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+PROJECT_ID = os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents")
+PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
 LOCATION = os.getenv("GEA_REGION", "us-east1")
-AGENT_ENGINE_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4359942935643422720")
+AGENT_ENGINE_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4976960273848991744")
 AGENT_RESOURCE_NAME = f"projects/{PROJECT_NUMBER}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
-STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://fivedaysai-prd-sandbox-317383-vertex-agent-staging")
+STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
 
 
 # =============================================================================

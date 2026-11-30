@@ -1,11 +1,11 @@
 output "orchestrator_uri" {
-  description = "The Cloud Run URL of the Lead Orchestrator service"
-  value       = google_cloud_run_v2_service.orchestrator_service.uri
+  description = "The Cloud Run URL of the Lead Orchestrator service (empty when using Gemini Enterprise Agent Engine)"
+  value       = var.enable_cloud_run ? google_cloud_run_v2_service.orchestrator_service[0].uri : ""
 }
 
 output "ui_uri" {
-  description = "The Cloud Run URL of the Cancer Co-Scientist UI"
-  value       = google_cloud_run_v2_service.ui_service.uri
+  description = "The Cloud Run URL of the Cancer Co-Scientist UI (empty when using Gemini Enterprise Agent Engine)"
+  value       = var.enable_cloud_run ? google_cloud_run_v2_service.ui_service[0].uri : ""
 }
 
 output "orchestrator_service_account" {

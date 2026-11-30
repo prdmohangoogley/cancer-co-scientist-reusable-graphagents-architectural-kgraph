@@ -1,0 +1,34 @@
+{
+  "project_id": "cancer-coscientist-graphagents",
+  "project_number": "997471277090",
+  "region": "us-east1",
+  "deployment_target": "agent_runtime",
+  "remote_agent_runtime_id": "projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832",
+  "agents": {
+    "cancer-co-scientist-lead-orchestrator": {
+      "resource_name": "projects/997471277090/locations/us-east1/reasoningEngines/2344606291650936832",
+      "model": "gemini-4-carbon",
+      "endpoint_location": "global",
+      "agent_registry_uid": "agentregistry-00000000-0000-0000-034b-c0382c2f7f7f"
+    },
+    "cancer-co-scientist-graph-agent": {
+      "resource_name": "projects/997471277090/locations/us-east1/reasoningEngines/4976960273848991744",
+      "model": "gemini-4-argon",
+      "endpoint_location": "global",
+      "agent_registry_uid": "agentregistry-00000000-0000-0000-79e1-9308e340034b"
+    }
+  },
+  "infrastructure": {
+    "spanner_instance": "primekg-instance-prod",
+    "spanner_database": "primekg-database",
+    "spanner_edition": "ENTERPRISE",
+    "bigquery_dataset": "primekg_analytics_prod",
+    "okf_datalake_bucket": "gs://graphagents-okf-datalake-cancer-coscientist-graphagents-prod",
+    "primekg_landingzone_bucket": "gs://cancer-co-scientist-primekg-data-landingzone-9556826718",
+    "vertex_agent_staging_bucket": "gs://cancer-coscientist-graphagents-vertex-agent-staging",
+    "primekg_staging_vm": "primekg-staging-runner-prod",
+    "cloud_armor_policy": "cancer-co-scientist-armor-prod",
+    "secret_manager_jwt": "projects/cancer-coscientist-graphagents/secrets/jwt-secret-key",
+    "orchestrator_sa": "co-scientist-orchestrator-sa@cancer-coscientist-graphagents.iam.gserviceaccount.com"
+  }
+}

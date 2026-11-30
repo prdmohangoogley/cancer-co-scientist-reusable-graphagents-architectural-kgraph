@@ -1,5 +1,6 @@
 # Dedicated Service Account for Co-Scientist Orchestrator (DOC-02: Zero Ambient Authority)
 resource "google_service_account" "orchestrator_sa" {
+  project      = var.project_id
   account_id   = "co-scientist-orchestrator-sa"
   display_name = "Cancer Co-Scientist Orchestrator Service Account"
   description  = "Least-privilege SA for executing ADK orchestration and Spanner/BigQuery queries"
@@ -25,8 +26,10 @@ resource "google_project_iam_member" "bq_job_user" {
   member  = "serviceAccount:${google_service_account.orchestrator_sa.email}"
 }
 
-# Cloud Run Service: Lead Orchestrator Backend
+# Cloud Run Service: Lead Orchestrator Backend (disabled by default; agents deploy to Gemini Enterprise Agent Engine)
 resource "google_cloud_run_v2_service" "orchestrator_service" {
+  count    = var.enable_cloud_run ? 1 : 0
+  project  = var.project_id
   name     = "cancer-co-scientist-orchestrator-${var.environment}"
   location = var.region
   ingress  = "INGRESS_TRAFFIC_ALL"
@@ -110,6 +113,8 @@ resource "google_cloud_run_v2_service" "orchestrator_service" {
 
 # Cloud Run Service: A2UI Web Client
 resource "google_cloud_run_v2_service" "ui_service" {
+  count    = var.enable_cloud_run ? 1 : 0
+  project  = var.project_id
   name     = "cancer-co-scientist-ui-${var.environment}"
   location = var.region
   ingress  = "INGRESS_TRAFFIC_ALL"
@@ -141,9 +146,10 @@ resource "google_cloud_run_v2_service" "ui_service" {
 
 # Allow unauthenticated access to UI frontend
 resource "google_cloud_run_v2_service_iam_member" "ui_public_access" {
+  count    = var.enable_cloud_run ? 1 : 0
   project  = var.project_id
   location = var.region
-  name     = google_cloud_run_v2_service.ui_service.name
+  name     = google_cloud_run_v2_service.ui_service[0].name
   role     = "roles/run.invoker"
   member   = "allUsers"
 }

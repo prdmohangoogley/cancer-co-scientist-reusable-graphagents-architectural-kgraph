@@ -1,0 +1,446 @@
+{
+  "schema_version": "1.0.0",
+  "scope_id": "scope-06",
+  "canonical_skill_name": "skill-regulatory-compliance-mapping-pci-hipaa",
+  "project_id": "cancer-coscientist-graphagents",
+  "okf_concepts": [
+    "OKF-PCI-DSS-4-0-Controls",
+    "OKF-FedRAMP-High-Traceability",
+    "OKF-PCA-04",
+    "OKF-PCA-05",
+    "OKF-PCA-06"
+  ],
+  "generated_at_utc": "2026-11-30T17:33:28.744123+00:00",
+  "public_access_override": {
+    "enabled": true,
+    "service": "cancer-co-scientist-a2ui",
+    "url": "https://cancer-co-scientist-a2ui-tuqfoo33eq-ue.a.run.app",
+    "scope": "Publicly accessible to anyone within Google per explicit product owner override",
+    "compensating_controls": [
+      "CTRL-01: HIPAA Safe Harbor PIIScrubber on all logs, traces, and memory writes",
+      "CTRL-02: Zero Ambient Authority least-privilege backend SA (co-scientist-ui-sa)",
+      "CTRL-04: Cloud Armor WAF (OWASP CRS SQLi/XSS/Scanner + 60 RPM rate limit) & TLS 1.3",
+      "CTRL-06: Declarative A2UI zero-XSS rendering + Model Armor prompt-injection guardrails",
+      "CTRL-08: Human-in-the-Loop (HITL) clinical approval gatekeeper"
+    ]
+  },
+  "controls_total": 10,
+  "controls_implemented": 10,
+  "coverage_ratio": 1.0,
+  "controls": [
+    {
+      "control_id": "CTRL-01",
+      "title": "HIPAA Safe Harbor PII/PHI Scrubbing across Logging, Tracing & Memory Bank",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "packages/graphagent/observability/pii_scrubber.py",
+        "packages/graphagent/observability/telemetry.py",
+        "apps/co-scientist/agent/memory_bank.py"
+      ],
+      "automated_verification": [
+        "tests/unit/test_pii_scrubber.py",
+        "tests/unit/test_observability.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-05",
+          "paragraphs": [
+            "45 CFR \u00a7164.514(b)(2)",
+            "45 CFR \u00a7164.312(b)"
+          ],
+          "requirement_summary": "Safe Harbor de-identification of PHI identifiers before audit/log retention."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 3.4",
+            "Req 10.2"
+          ],
+          "requirement_summary": "Render sensitive account/personal identifiers unreadable and protect audit logs."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 SI-12",
+            "NIST SP 800-53 AU-3"
+          ],
+          "requirement_summary": "Information management hygiene and sanitized content of audit records."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-02",
+      "title": "Zero Ambient Authority (ZAA) & Least-Privilege IAM Service Accounts",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "apps/co-scientist/iac/cloud_run.tf",
+        "apps/co-scientist/iac/vertex_agent_engine.tf",
+        "apps/co-scientist/agent/auth.py"
+      ],
+      "automated_verification": [
+        "tests/unit/test_auth.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-04",
+          "paragraphs": [
+            "45 CFR \u00a7164.308(a)(4)",
+            "45 CFR \u00a7164.312(a)(1)"
+          ],
+          "requirement_summary": "Information access management and role-scoped technical access controls."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 7.2.1",
+            "Req 8.2"
+          ],
+          "requirement_summary": "Least-privilege RBAC and unique workload/user identities."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 AC-6",
+            "NIST SP 800-53 IA-2"
+          ],
+          "requirement_summary": "Enforce least privilege and non-ambient workload identification."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-03",
+      "title": "Secret Manager Resolution & Elimination of Hardcoded Secrets",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "apps/co-scientist/agent/auth.py",
+        "apps/co-scientist/iac/secrets.tf"
+      ],
+      "automated_verification": [
+        "tests/unit/test_auth.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-04",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(a)(2)(iv)",
+            "45 CFR \u00a7164.312(d)"
+          ],
+          "requirement_summary": "Cryptographic key security and authenticated entity verification."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 3.5.1",
+            "Req 3.6.1",
+            "Req 8.3.2"
+          ],
+          "requirement_summary": "Centralized cryptographic key management and strong authenticator protection."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 SC-12",
+            "NIST SP 800-53 IA-5"
+          ],
+          "requirement_summary": "Cryptographic key establishment/management and authenticator hygiene."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-04",
+      "title": "Edge Cloud Armor WAF (OWASP CRS, 60 RPM Throttle) & TLS 1.3 Transport",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "apps/co-scientist/iac/cloud_run.tf",
+        "apps/co-scientist/iac/network_security.tf"
+      ],
+      "automated_verification": [
+        "Terraform IaC policy validation"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-04",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(e)(1)"
+          ],
+          "requirement_summary": "Transmission security protecting ePHI over public networks."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 4.2.1",
+            "Req 6.4.1"
+          ],
+          "requirement_summary": "Strong TLS cryptography in transit and automated WAF protection for public apps."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 SC-8",
+            "NIST SP 800-53 SC-5"
+          ],
+          "requirement_summary": "Transmission confidentiality/integrity and DoS rate-limiting protection."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-05",
+      "title": "Non-Root Container Sandboxing (USER 10001:10001)",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "apps/co-scientist/Dockerfile",
+        "apps/co-scientist/ui/Dockerfile"
+      ],
+      "automated_verification": [
+        "Dockerfile static check",
+        "Cloud Build image build"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-04",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(a)(1)"
+          ],
+          "requirement_summary": "Technical isolation of application runtimes."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 2.2.1",
+            "Req 6.2.4"
+          ],
+          "requirement_summary": "Hardened system configuration standards and attack surface minimization."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 CM-7",
+            "NIST SP 800-53 SC-39"
+          ],
+          "requirement_summary": "Least functionality and process isolation."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-06",
+      "title": "Declarative A2UI Zero-XSS Rendering & Model Armor Guardrails",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "apps/co-scientist/a2ui/catalog.json",
+        "apps/co-scientist/ui/src/a2ui-renderer.js",
+        "apps/co-scientist/agent/model_guardrails.py"
+      ],
+      "automated_verification": [
+        "tests/unit/test_orchestrator.py",
+        "tests/unit/test_model_guardrails.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-04",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(c)(1)"
+          ],
+          "requirement_summary": "Integrity controls preventing unauthorized payload alteration."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 6.2.4"
+          ],
+          "requirement_summary": "Prevent XSS, prompt injection, and executable code injection."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 SI-10",
+            "NIST SP 800-53 SI-7"
+          ],
+          "requirement_summary": "Information input validation and software/payload integrity."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-07",
+      "title": "Parameterized ISO GQL & BigQuery SQL Injection Defense",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "packages/graphagent/tools/gql_tools.py",
+        "packages/graphagent/tools/sql_tools.py"
+      ],
+      "automated_verification": [
+        "tests/unit/test_gql_tools.py",
+        "tests/unit/test_sql_tools.py",
+        "tests/unit/test_tool_recovery.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-04",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(c)(1)"
+          ],
+          "requirement_summary": "Protect biomedical graph integrity against injection attacks."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 6.2.4"
+          ],
+          "requirement_summary": "Parameterized queries preventing SQL/GQL injection."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 SI-10"
+          ],
+          "requirement_summary": "Strict parameter validation and bounded traversal depth [1, 4]."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-08",
+      "title": "Human-in-the-Loop (HITL) Clinical Action Approval Gatekeeper",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "apps/co-scientist/agent/hitl.py",
+        "apps/co-scientist/agent/orchestrator.py"
+      ],
+      "automated_verification": [
+        "tests/unit/test_hitl.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-05",
+          "paragraphs": [
+            "45 CFR \u00a7164.308(a)(1)(ii)(D)"
+          ],
+          "requirement_summary": "Human oversight and review of high-risk clinical system actions."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 7.2.2"
+          ],
+          "requirement_summary": "Explicit authorization approval workflow for privileged/high-risk actions."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 AC-3",
+            "NIST SP 800-53 AU-6"
+          ],
+          "requirement_summary": "Access enforcement and auditable decision review."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-09",
+      "title": "Immutable Cloud Logging, OTel Tracing & Compliance Triggers",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "packages/graphagent/observability/telemetry.py",
+        "packages/graphagent/compliance/mapper.py"
+      ],
+      "automated_verification": [
+        "tests/unit/test_observability.py",
+        "tests/unit/test_compliance_mapper.py"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-06",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(b)",
+            "45 CFR \u00a7164.308(a)(1)(ii)(D)"
+          ],
+          "requirement_summary": "Audit controls recording and reviewing system activity."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 10.2.1",
+            "Req 10.4.1"
+          ],
+          "requirement_summary": "Automated audit logging and real-time compliance event triggers."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 AU-2",
+            "NIST SP 800-53 AU-9",
+            "NIST SP 800-53 SI-4"
+          ],
+          "requirement_summary": "Event logging, audit log protection, and continuous system monitoring."
+        }
+      ]
+    },
+    {
+      "control_id": "CTRL-10",
+      "title": "Data Residency (us-east1), Encryption at Rest & Lifecycle Governance",
+      "status": "IMPLEMENTED",
+      "codebase_evidence": [
+        "packages/graphagent/iac/spanner.tf",
+        "packages/graphagent/iac/bigquery.tf",
+        "infra/datalake/main.tf"
+      ],
+      "automated_verification": [
+        "Terraform IaC validation"
+      ],
+      "regulatory_references": [
+        {
+          "framework": "HIPAA",
+          "okf_concept": "OKF-PCA-05",
+          "paragraphs": [
+            "45 CFR \u00a7164.312(a)(2)(iv)",
+            "45 CFR \u00a7164.308(a)(7)"
+          ],
+          "requirement_summary": "Encryption at rest and contingency backup readiness."
+        },
+        {
+          "framework": "PCI-DSS-4.0",
+          "okf_concept": "OKF-PCI-DSS-4-0-Controls",
+          "paragraphs": [
+            "Req 3.5",
+            "Req 3.2.1"
+          ],
+          "requirement_summary": "Protection of stored data and defined retention/lifecycle policies."
+        },
+        {
+          "framework": "FedRAMP-High",
+          "okf_concept": "OKF-FedRAMP-High-Traceability",
+          "paragraphs": [
+            "NIST SP 800-53 SC-28",
+            "NIST SP 800-53 CP-9"
+          ],
+          "requirement_summary": "Protection of information at rest and automated system backups."
+        }
+      ]
+    }
+  ],
+  "attestation_sha256": "55773c535046a50e19c94fedacab0020c783dc9a9919e744f81057d7d922d064"
+}

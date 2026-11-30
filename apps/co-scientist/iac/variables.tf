@@ -58,3 +58,9 @@ variable "enable_memory_bank" {
   default     = "true"
 }
 
+variable "enable_cloud_run" {
+  description = "Optional: Deploy legacy Cloud Run services (default false to enforce Zero Cloud Run / Gemini Enterprise Agent Engine invariant)"
+  type        = bool
+  default     = false
+}
+

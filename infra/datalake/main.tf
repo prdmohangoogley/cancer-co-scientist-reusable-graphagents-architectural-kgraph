@@ -11,9 +11,11 @@ terraform {
 # Core GCS Bucket: OKF Data Lake for PrimeKG and Biomedical Graphs
 resource "google_storage_bucket" "okf_datalake" {
   name                        = "${var.datalake_bucket_prefix}-${var.project_id}-${var.environment}"
+  project                     = var.project_id
   location                    = var.region
   storage_class               = "STANDARD"
   uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
 
   versioning {
     enabled = true

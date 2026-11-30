@@ -34,6 +34,10 @@ Per project requirements, **every specification in this directory must align wit
 | [10-gea-console-observability-evals-memorybank-spec.md](./10-gea-console-observability-evals-memorybank-spec.md) | **Active** | Phase 10 GEA Console Dashboard Operationalization, Interactive Playground, Vertex AI Evaluation Bench, Memory Bank & Continuous Multi-Agent Monitors |
 | [11-a2a-protocol-mesh-agent-card-federation-spec.md](./11-a2a-protocol-mesh-agent-card-federation-spec.md) | **Active** | Phase 11 A2A Protocol Mesh, Agent Card Federation & Dual GEA Runtime Integration |
 | [12-gea-categorized-experiments-and-live-bench-spec.md](./12-gea-categorized-experiments-and-live-bench-spec.md) | **Active** | Phase 12 GEA Console Categorized Evaluation Experiments, Live Multi-Turn Benchmark Suite, Distributed Tracing & Memory Bank Telemetry |
+| [13-graph-agent-trajectory-evaluation-spec.md](./13-graph-agent-trajectory-evaluation-spec.md) | **Active** | Phase 13 Graph Agent Worker Trajectory Evaluation & Golden Benchmark Suite |
+| [14-co-scientist-trajectory-evaluation-spec.md](./14-co-scientist-trajectory-evaluation-spec.md) | **Active** | Phase 14 Lead Orchestrator Trajectory Evaluation & Multi-Agent Delegation Verification |
+| [15-enterprise-hardening-and-llm-feedback-remediation-spec.md](./15-enterprise-hardening-and-llm-feedback-remediation-spec.md) | **Active** | Phase 15 Enterprise Hardening: Tool Recovery Contracts, HITL Gatekeeper, HIPAA PIIScrubber & Secret Manager |
+| [16-regulatory-compliance-mapping-pci-hipaa-spec.md](./16-regulatory-compliance-mapping-pci-hipaa-spec.md) | **Active** | Phase 16 (`scope-06`) Regulatory Compliance Mapping (`skill-regulatory-compliance-mapping-pci-hipaa`): PCI-DSS 4.0, HIPAA, FedRAMP High traceability, `compliance_mapper_tool`, `cloud_logging_trigger` & automated attestation artifacts |
 
 ---
 

@@ -33,6 +33,14 @@ export class A2UIRenderer {
       this.targetElement.appendChild(surfaceMeta);
     }
 
+    // Live Vertex AI Agent Engine Trace & Narrative Panel
+    if (payload.agent_engine_trace) {
+      const traceEl = this.renderAgentEngineTrace(payload.agent_engine_trace);
+      if (traceEl) {
+        this.targetElement.appendChild(traceEl);
+      }
+    }
+
     for (const comp of payload.components) {
       try {
         const el = this.renderComponent(comp);
@@ -86,25 +94,31 @@ export class A2UIRenderer {
    * Dispatch component creation based on catalog schema.
    */
   renderComponent(comp){
-    switch (comp.component) {
-            case 'InteractiveGraphExplorer':
-        return this.renderInteractiveGraphExplorer(comp.props);
+    const compType = comp.component || comp.type;
+    const props = comp.props || comp;
+    switch (compType) {
+      case 'InteractiveGraphExplorer':
+        return this.renderInteractiveGraphExplorer(props);
       case 'InsightCard':
-        return this.renderInsightCard(comp.props);
+        return this.renderInsightCard(props);
       case 'KnowledgeGraphView':
-        return this.renderKnowledgeGraphView(comp.props);
+        return this.renderKnowledgeGraphView(props);
       case 'PathwayChart':
-        return this.renderPathwayChart(comp.props);
+        return this.renderPathwayChart(props);
       case 'DrugRepurposingTable':
-        return this.renderDrugRepurposingTable(comp.props);
+        return this.renderDrugRepurposingTable(props);
       case 'MemoryTimeline':
-        return this.renderMemoryTimeline(comp.props);
+        return this.renderMemoryTimeline(props);
       case 'SimulationViewer':
-        return this.renderSimulationViewer(comp.props);
+        return this.renderSimulationViewer(props);
       case 'ToxicityWarning':
-        return this.renderToxicityWarning(comp.props);
+        return this.renderToxicityWarning(props);
+      case 'EvidenceDrawer':
+        return this.renderEvidenceDrawer(props);
+      case 'ConfirmationDialog':
+        return this.renderConfirmationDialog(props);
       default:
-        console.warn(`Unrecognized A2UI component type: ${comp.component}`);
+        console.warn(`Unrecognized A2UI component type: ${compType}`);
         return null;
     }
   }
@@ -1115,5 +1129,250 @@ export class A2UIRenderer {
       fallback.innerHTML = `<div style="color: #f87171; padding: 1rem;">Failed to render interactive graph: ${err.message}</div>`;
       return fallback;
     }
+  }
+
+  /**
+   * Render Live Vertex AI Agent Engine Execution Trace & Narrative Panel.
+   * Uses native <details>/<summary> disclosures and <pre tabindex="0"><code>.
+   */
+  renderAgentEngineTrace(trace){
+    const card = document.createElement('section');
+    card.className = 'a2ui-card agent-engine-trace-card';
+
+    const header = document.createElement('div');
+    header.className = 'card-header';
+
+    const titleGroup = document.createElement('div');
+    titleGroup.className = 'card-title-group';
+
+    const title = document.createElement('h3');
+    title.className = 'card-title';
+    title.textContent = `Live Gemini Agent Engine: ${trace.display_name || 'Lead Orchestrator'}`;
+    titleGroup.appendChild(title);
+
+    const sub = document.createElement('div');
+    sub.className = 'card-subtitle';
+    const usage = trace.usage_metadata || {};
+    sub.textContent = `${trace.reasoning_engine || ''} • Model: ${trace.model_version || 'gemini-4-carbon'} • ${Math.round(trace.latency_ms || 0)} ms • ${usage.total_token_count || 0} tokens`;
+    titleGroup.appendChild(sub);
+    header.appendChild(titleGroup);
+
+    const badge = document.createElement('span');
+    badge.className = `ae-live-badge ${trace.live ? 'live' : 'fallback'}`;
+    badge.textContent = trace.live ? 'LIVE AGENT ENGINE' : 'FALLBACK';
+    header.appendChild(badge);
+    card.appendChild(header);
+
+    if (trace.narrative_text) {
+      const narrativeDetails = document.createElement('details');
+      narrativeDetails.className = 'ae-disclosure';
+      narrativeDetails.open = true;
+
+      const summary = document.createElement('summary');
+      summary.textContent = 'Live Agent Narrative Response (Rendered in GE as plain text — hydrated below into A2UI)';
+      narrativeDetails.appendChild(summary);
+
+      const narrativeBody = document.createElement('div');
+      narrativeBody.className = 'ae-narrative-body';
+      narrativeBody.textContent = trace.narrative_text;
+      narrativeDetails.appendChild(narrativeBody);
+
+      card.appendChild(narrativeDetails);
+    }
+
+    const calls = Array.isArray(trace.tool_calls) ? trace.tool_calls : [];
+    if (calls.length > 0) {
+      const toolsDetails = document.createElement('details');
+      toolsDetails.className = 'ae-disclosure';
+
+      const toolsSummary = document.createElement('summary');
+      toolsSummary.textContent = `Live ADK Tool Execution Trace (${calls.length} call${calls.length === 1 ? '' : 's'} • Session: ${trace.remote_session_id || 'ephemeral'})`;
+      toolsDetails.appendChild(toolsSummary);
+
+      const list = document.createElement('div');
+      list.className = 'ae-tool-list';
+
+      for (const tc of calls) {
+        const item = document.createElement('details');
+        item.className = 'ae-tool-item';
+
+        const itemSummary = document.createElement('summary');
+        itemSummary.textContent = `${tc.name || 'tool'} (${tc.id || ''})`;
+        item.appendChild(itemSummary);
+
+        const pre = document.createElement('pre');
+        pre.className = 'ae-code-block';
+        pre.setAttribute('tabindex', '0');
+        const code = document.createElement('code');
+        code.textContent = JSON.stringify({ args: tc.args || {}, response: tc.response || {} }, null, 2);
+        pre.appendChild(code);
+        item.appendChild(pre);
+
+        list.appendChild(item);
+      }
+
+      toolsDetails.appendChild(list);
+      card.appendChild(toolsDetails);
+    }
+
+    return card;
+  }
+
+  /**
+   * 9. Render an EvidenceDrawer component (DOC-03 Catalog: collapsible citations).
+   */
+  renderEvidenceDrawer(props){
+    const card = document.createElement('div');
+    card.className = 'a2ui-card evidence-drawer-card';
+
+    const details = document.createElement('details');
+    details.className = 'evidence-details';
+    details.open = true;
+
+    const summary = document.createElement('summary');
+    summary.className = 'evidence-summary';
+    const count = Array.isArray(props.citations) ? props.citations.length : 0;
+    summary.textContent = `${props.title || 'Clinical Evidence & Literature Citations'} (${count} citations)`;
+    details.appendChild(summary);
+
+    const list = document.createElement('ul');
+    list.className = 'evidence-citation-list';
+
+    for (const cit of (props.citations || [])) {
+      const li = document.createElement('li');
+      li.className = 'evidence-citation-item';
+
+      const top = document.createElement('div');
+      top.className = 'evidence-citation-header';
+
+      const pmid = document.createElement('span');
+      pmid.className = 'evidence-pmid-badge';
+      pmid.textContent = cit.pubmed_id || 'CITATION';
+      top.appendChild(pmid);
+
+      if (cit.year) {
+        const year = document.createElement('span');
+        year.className = 'evidence-year';
+        year.textContent = String(cit.year);
+        top.appendChild(year);
+      }
+      li.appendChild(top);
+
+      const title = document.createElement('div');
+      title.className = 'evidence-citation-title';
+      title.textContent = cit.title || '';
+      li.appendChild(title);
+
+      if (cit.snippet) {
+        const snippet = document.createElement('p');
+        snippet.className = 'evidence-citation-snippet';
+        snippet.textContent = cit.snippet;
+        li.appendChild(snippet);
+      }
+
+      list.appendChild(li);
+    }
+
+    details.appendChild(list);
+    card.appendChild(details);
+    return card;
+  }
+
+  /**
+   * 10. Render a ConfirmationDialog HITL component (DOC-02 ZAA + DOC-03 A2UI).
+   */
+  renderConfirmationDialog(props){
+    const card = document.createElement('div');
+    card.className = `a2ui-card confirmation-dialog-card risk-${(props.risk_level || 'HIGH').toLowerCase()}`;
+
+    const header = document.createElement('div');
+    header.className = 'card-header';
+
+    const titleGroup = document.createElement('div');
+    titleGroup.className = 'card-title-group';
+
+    const title = document.createElement('h3');
+    title.className = 'card-title';
+    title.textContent = props.title || 'Human-in-the-Loop Clinical Confirmation Required';
+    titleGroup.appendChild(title);
+
+    const sub = document.createElement('div');
+    sub.className = 'card-subtitle';
+    sub.textContent = `Action ID: ${props.action_id || 'pending'} • Risk Level: ${props.risk_level || 'HIGH'} • DOC-02 ZAA Guardrail`;
+    titleGroup.appendChild(sub);
+    header.appendChild(titleGroup);
+
+    const statusBadge = document.createElement('span');
+    statusBadge.className = `hitl-status-badge status-${(props.status || 'PENDING').toLowerCase()}`;
+    statusBadge.textContent = props.status || 'PENDING';
+    header.appendChild(statusBadge);
+    card.appendChild(header);
+
+    const body = document.createElement('div');
+    body.className = 'hitl-body';
+
+    const proposed = document.createElement('p');
+    proposed.className = 'hitl-proposed-action';
+    proposed.textContent = props.proposed_action || '';
+    body.appendChild(proposed);
+
+    if (props.clinical_rationale) {
+      const rationale = document.createElement('p');
+      rationale.className = 'hitl-rationale';
+      rationale.textContent = `Rationale: ${props.clinical_rationale}`;
+      body.appendChild(rationale);
+    }
+    card.appendChild(body);
+
+    const feedback = document.createElement('div');
+    feedback.className = 'hitl-feedback';
+    card.appendChild(feedback);
+
+    const actionsRow = document.createElement('div');
+    actionsRow.className = 'hitl-actions-row';
+
+    const buttons = [];
+    for (const act of (props.actions || [])) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = act.action === 'APPROVE' ? 'btn-hitl-approve' : 'btn-hitl-reject';
+      btn.textContent = act.label || act.action;
+
+      btn.addEventListener('click', async () => {
+        for (const b of buttons) b.disabled = true;
+        feedback.textContent = `Submitting ${act.action} decision...`;
+        try {
+          const token = sessionStorage.getItem('ccs_zaa_jwt_token');
+          const res = await fetch(act.endpoint, {
+            method: act.method || 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}`, 'X-App-Authorization': `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ notes: `Clinician ${act.action} via Cloud Run A2UI Surface` }),
+          });
+          if (res.ok) {
+            const updated = await res.json();
+            const newStatus = updated.status || (act.action === 'APPROVE' ? 'APPROVED' : 'REJECTED');
+            statusBadge.textContent = newStatus;
+            statusBadge.className = `hitl-status-badge status-${newStatus.toLowerCase()}`;
+            feedback.textContent = `Recorded ${newStatus} for action ${props.action_id}.`;
+          } else {
+            const errText = await res.text();
+            feedback.textContent = `Decision failed (HTTP ${res.status}): ${errText.slice(0, 120)}`;
+            for (const b of buttons) b.disabled = false;
+          }
+        } catch (err) {
+          feedback.textContent = `Network error submitting decision: ${err.message}`;
+          for (const b of buttons) b.disabled = false;
+        }
+      });
+
+      buttons.push(btn);
+      actionsRow.appendChild(btn);
+    }
+
+    card.appendChild(actionsRow);
+    return card;
   }
 }

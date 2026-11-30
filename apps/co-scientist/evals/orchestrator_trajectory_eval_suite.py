@@ -42,12 +42,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger("orchestrator_trajectory_eval")
 
 # 1. Project Context
-PROJECT_ID = os.getenv("GCP_PROJECT", "fivedaysai-prd-sandbox-317383")
-PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+PROJECT_ID = os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents")
+PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
 LOCATION = os.getenv("GEA_REGION", "us-east1")
-LEAD_ORCHESTRATOR_ID = os.getenv("GEA_LEAD_ORCHESTRATOR_ID", "6824256356745216000")
+LEAD_ORCHESTRATOR_ID = os.getenv("GEA_LEAD_ORCHESTRATOR_ID", "2344606291650936832")
 AGENT_RESOURCE_NAME = f"projects/{PROJECT_NUMBER}/locations/{LOCATION}/reasoningEngines/{LEAD_ORCHESTRATOR_ID}"
-STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://fivedaysai-prd-sandbox-317383-vertex-agent-staging")
+STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
 
 
 # =============================================================================

@@ -1,13 +1,25 @@
+substitutions:
+  _GCP_PROJECT: "cancer-coscientist-graphagents"
+  _GEA_REGION: "us-east1"
+  _STAGING_BUCKET: "gs://cancer-coscientist-graphagents-vertex-agent-staging"
+  _ACTION: "deploy"
+  _AGENT: "all"
+
 steps:
   - name: 'python:3.11-slim'
     id: 'deploy-agents-in-python311'
     entrypoint: 'bash'
+    env:
+      - 'GCP_PROJECT=${_GCP_PROJECT}'
+      - 'GEA_REGION=${_GEA_REGION}'
+      - 'STAGING_BUCKET=${_STAGING_BUCKET}'
     args:
       - '-c'
       - |
         set -e
         echo "=========================================================="
         echo "Building and Deploying GEA Agents in Native Python 3.11"
+        echo "Project: $${GCP_PROJECT} | Region: $${GEA_REGION}"
         echo "=========================================================="
         python --version
         pip install --upgrade pip
@@ -24,7 +36,7 @@ steps:
             "opentelemetry-exporter-gcp-monitoring>=1.6.0a0" \
             "opentelemetry-instrumentation-google-genai<=1.1b0"
         
-        python deploy/scripts/deploy_dual_gea_agents.py --action update --agent all
+        python deploy/scripts/deploy_dual_gea_agents.py --action "${_ACTION}" --agent "${_AGENT}"
 
 timeout: '1800s'
 options:

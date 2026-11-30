@@ -26,16 +26,27 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 import vertexai
-from vertexai.preview import reasoning_engines
+from vertexai import agent_engines
 from vertexai.agent_engines.templates.adk import AdkApp
 from google.adk.agents import Agent
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("deploy_dual_gea_agents")
 
-PROJECT_ID = os.getenv("GCP_PROJECT", "fivedaysai-prd-sandbox-317383")
+PROJECT_ID = os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents")
 LOCATION = os.getenv("GEA_REGION", "us-east1")
-STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://fivedaysai-prd-sandbox-317383-vertex-agent-staging")
+STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
+GRAPH_AGENT_MODEL = os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon")
+ORCHESTRATOR_MODEL = os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon")
+
+
+class GlobalEndpointAdkApp(AdkApp):
+    """AdkApp wrapper ensuring google-genai routes Gemini 4 models to the global Vertex AI endpoint."""
+
+    def set_up(self) -> None:
+        os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
+        os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "true"
+        super().set_up()
 
 COMMON_REQUIREMENTS = [
     "google-adk>=2.10.0",
@@ -645,7 +656,7 @@ def build_graph_agent() -> Agent:
     return Agent(
         name="cancer_co_scientist_graph_agent",
         description="Autonomous Gemini Enterprise Graph Agent executing 15-algorithm matrix over PrimeKG (Discrete, Structural, Continuous, Temporal)",
-        model="gemini-2.5-flash",
+        model=GRAPH_AGENT_MODEL,
         instruction="""You are the Cancer Co-Scientist Autonomous Graph Agent.
 You specialize in executing biomedical knowledge graph algorithms over Cloud Spanner PrimeKGGraph and BigQuery omics analytics.
 When invoked, select and execute the requested graph algorithm from the 15-algorithm matrix:
@@ -675,7 +686,7 @@ def build_lead_orchestrator() -> Agent:
     return Agent(
         name="cancer_co_scientist_lead_orchestrator",
         description="Gemini Enterprise Lead Orchestrator for Precision Oncology Multi-Hop Graph Traversal over PrimeKG",
-        model="gemini-2.5-flash",
+        model=ORCHESTRATOR_MODEL,
         instruction="""You are the Cancer Co-Scientist Lead Orchestrator.
 You assist oncologists and clinical researchers with precision oncology pathway analysis.
 Your workflow:
@@ -703,13 +714,18 @@ Never emit raw HTML, CSS, or executable JavaScript code.""",
 # =============================================================================
 
 def deploy_agent(agent: Agent, display_name: str, description: str, gcs_dir_name: str) -> str:
-    """Deploys an ADK Agent wrapped in AdkApp as a Vertex AI Reasoning Engine."""
-    logger.info(f"Wrapping agent '{agent.name}' in AdkApp with Cloud Trace enabled...")
-    app = AdkApp(agent=agent, enable_tracing=True)
+    """Deploys an ADK Agent wrapped in GlobalEndpointAdkApp as a Vertex AI Agent Engine.
+
+    Uses `vertexai.agent_engines.create` (NOT deprecated `vertexai.preview.reasoning_engines`)
+    so that `spec.agentFramework = "google-adk"` is populated for Console Playground,
+    Studio App Builder, and Gemini Enterprise ADK registration.
+    """
+    logger.info(f"Wrapping agent '{agent.name}' in GlobalEndpointAdkApp with Cloud Trace enabled...")
+    app = GlobalEndpointAdkApp(agent=agent, enable_tracing=True)
 
     logger.info(f"Deploying '{display_name}' to Vertex AI Agent Engine in {LOCATION} (gcs_dir_name={gcs_dir_name})...")
-    engine = reasoning_engines.ReasoningEngine.create(
-        app,
+    engine = agent_engines.create(
+        agent_engine=app,
         requirements=COMMON_REQUIREMENTS,
         display_name=display_name,
         description=description,
@@ -721,17 +737,17 @@ def deploy_agent(agent: Agent, display_name: str, description: str, gcs_dir_name
 
 
 def update_agent(existing_resource_id: str, agent: Agent, gcs_dir_name: str) -> str:
-    """Updates an existing Reasoning Engine in place with a new AdkApp in its dedicated GCS dir."""
-    logger.info(f"Wrapping agent '{agent.name}' in AdkApp for update of {existing_resource_id}...")
-    app = AdkApp(agent=agent, enable_tracing=True)
-    engine = reasoning_engines.ReasoningEngine(existing_resource_id)
-    logger.info(f"Updating Reasoning Engine {existing_resource_id} (gcs_dir_name={gcs_dir_name})...")
+    """Updates an existing Agent Engine in place with a new GlobalEndpointAdkApp in its dedicated GCS dir."""
+    logger.info(f"Wrapping agent '{agent.name}' in GlobalEndpointAdkApp for update of {existing_resource_id}...")
+    app = GlobalEndpointAdkApp(agent=agent, enable_tracing=True)
+    engine = agent_engines.get(existing_resource_id)
+    logger.info(f"Updating Agent Engine {existing_resource_id} (gcs_dir_name={gcs_dir_name})...")
     updated = engine.update(
-        reasoning_engine=app,
+        agent_engine=app,
         requirements=COMMON_REQUIREMENTS,
         gcs_dir_name=gcs_dir_name,
     )
-    logger.info(f"Successfully updated Reasoning Engine: {updated.resource_name}")
+    logger.info(f"Successfully updated Agent Engine: {updated.resource_name}")
     return updated.resource_name
 
 
@@ -739,8 +755,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Deploy Dual Cancer Co-Scientist Gemini Enterprise Agents")
     parser.add_argument("--action", choices=["deploy", "update"], default="update", help="Deploy fresh or update existing")
     parser.add_argument("--agent", choices=["all", "graph_agent", "lead_orchestrator"], default="all", help="Which agent(s) to target")
-    parser.add_argument("--graph-agent-id", default=f"projects/301802433103/locations/{LOCATION}/reasoningEngines/4359942935643422720")
-    parser.add_argument("--orchestrator-id", default=f"projects/301802433103/locations/{LOCATION}/reasoningEngines/6824256356745216000")
+    parser.add_argument("--graph-agent-id", default=f"projects/997471277090/locations/{LOCATION}/reasoningEngines/4976960273848991744")
+    parser.add_argument("--orchestrator-id", default=f"projects/997471277090/locations/{LOCATION}/reasoningEngines/2344606291650936832")
     args = parser.parse_args()
 
     vertexai.init(project=PROJECT_ID, location=LOCATION, staging_bucket=STAGING_BUCKET)

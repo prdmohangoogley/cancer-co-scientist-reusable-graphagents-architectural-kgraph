@@ -4,6 +4,7 @@ resource "google_spanner_instance" "primekg_spanner" {
   name             = "primekg-instance-${var.environment}"
   config           = "regional-${var.region}"
   display_name     = "PrimeKG Graph Spanner Instance"
+  edition          = "ENTERPRISE"
   processing_units = var.spanner_processing_units
 
   labels = {

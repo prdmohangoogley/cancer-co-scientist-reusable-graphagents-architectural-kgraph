@@ -151,7 +151,7 @@ function getAuthHeaders(){
   const token = getAuthToken();
   return {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(token ? { Authorization: `Bearer ${token}`, 'X-App-Authorization': `Bearer ${token}` } : {}),
   };
 }
 
@@ -359,12 +359,17 @@ async function executeInquiry(query){
   }
 
   try {
+    const agentTargetSelect = document.getElementById('agent-target-select');
+    const selectedAgentKey = agentTargetSelect ? agentTargetSelect.value : 'lead_orchestrator';
+
     const response = await fetch(`${API_BASE_URL}/api/chat`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify({
         query,
         session_id: currentSessionId,
+        agent_key: selectedAgentKey,
+        use_live_agent_engine: true,
       }),
     });
 
@@ -381,7 +386,14 @@ async function executeInquiry(query){
     // Replace pending text
     const bubbleBody = pendingBubbleRow.querySelector('.bubble-body');
     if (bubbleBody) {
-      bubbleBody.textContent = `Completed multi-hop traversal (${payload.intent || 'CLINICAL_ANALYSIS'}). Emitted certified A2UI declarative surface.`;
+      const trace = payload.agent_engine_trace;
+      if (trace && trace.live) {
+        const compCount = Array.isArray(payload.components) ? payload.components.length : 0;
+        const toolCount = Array.isArray(trace.tool_calls) ? trace.tool_calls.length : 0;
+        bubbleBody.textContent = `Live Vertex AI Agent Engine (${trace.display_name} • ${trace.model_version}) responded in ${Math.round(trace.latency_ms || 0)} ms with ${toolCount} tool call(s). Rendered ${compCount} declarative A2UI components below.`;
+      } else {
+        bubbleBody.textContent = `Completed multi-hop traversal (${payload.intent || 'CLINICAL_ANALYSIS'}). Emitted certified A2UI declarative surface.`;
+      }
     }
 
     // Render A2UI surface

@@ -37,3 +37,6 @@ dist-ui/
 # Antigravity & Logs
 *.log
 .pytest_cache/
+
+# Local PrimeKG & OKF Data Dumps
+data/

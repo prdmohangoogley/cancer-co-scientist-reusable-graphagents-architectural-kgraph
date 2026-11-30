@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app-layout">
@@ -143,11 +143,21 @@
           <div class="quick-prompts-bar">
             <span class="quick-prompts-label">Archetypes:</span>
             <div class="quick-prompts-chips">
-              <button class="chip-prompt" data-query="What drugs target EGFR pathways in non-small cell lung carcinoma?">EGFR NSCLC Therapeutics</button>
-              <button class="chip-prompt" data-query="Investigate TP53 mutations and synthetic lethality pathways in ovarian cancer">TP53 Ovarian Synthetic Lethality</button>
-              <button class="chip-prompt" data-query="Simulate AlphaFold docking and molecular dynamics for Osimertinib against EGFR T790M">Osimertinib T790M Docking</button>
-              <button class="chip-prompt" data-query="Review PAT-MEM-BANK longitudinal clinical entity evolution for patient resistance">Memory Timeline Review</button>
+              <button type="button" class="chip-prompt chip-showcase" data-query="Showcase all 10 A2UI components for EGFR T790M NSCLC with Osimertinib + Savolitinib combination, AlphaFold docking simulation, memory timeline, and off-label HITL approval">✨ Showcase All 10 A2UI Components</button>
+              <button type="button" class="chip-prompt" data-query="What drugs target EGFR pathways in non-small cell lung carcinoma?">EGFR NSCLC Therapeutics</button>
+              <button type="button" class="chip-prompt" data-query="Investigate TP53 mutations and synthetic lethality pathways in ovarian cancer">TP53 Ovarian Synthetic Lethality</button>
+              <button type="button" class="chip-prompt" data-query="Simulate AlphaFold docking and molecular dynamics for Osimertinib against EGFR T790M">Osimertinib T790M Docking</button>
+              <button type="button" class="chip-prompt" data-query="Review PAT-MEM-BANK longitudinal clinical entity evolution for patient resistance">Memory Timeline Review</button>
             </div>
+          </div>
+
+          <div class="agent-selector-row">
+            <label for="agent-target-select" class="agent-selector-label">Live Gemini Agent Engine (us-east1):</label>
+            <select id="agent-target-select" class="agent-target-select">
+              <option value="lead_orchestrator" selected>Cancer Co-Scientist Lead Orchestrator (2344606291650936832 • ADK)</option>
+              <option value="graph_agent">Cancer Co-Scientist Graph Agent (4976960273848991744 • ADK)</option>
+            </select>
+            <span class="agent-live-pill">LIVE :streamQuery → A2UI</span>
           </div>
 
           <form id="inquiry-form" class="inquiry-form">

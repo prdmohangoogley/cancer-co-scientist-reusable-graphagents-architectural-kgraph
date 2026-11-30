@@ -54,6 +54,23 @@ from .hitl import (
     RiskLevel,
     clinical_approval_manager,
 )
+from .agent_engine_bridge import (
+    AGENT_TARGETS,
+    LIVE_AGENT_ENGINE_ENABLED,
+    invoke_live_agent_engine,
+    synthesize_a2ui_from_agent_engine,
+)
+from .config import MODEL_REGISTRY, settings
+from .model_guardrails import model_armor_guardrail, validate_model_access
+
+# Compliance Mapper (Spec 16 / scope-06)
+try:
+    from graphagent.compliance.mapper import compliance_mapper_tool
+except ImportError:
+    try:
+        from compliance.mapper import compliance_mapper_tool
+    except ImportError:
+        compliance_mapper_tool = None  # type: ignore
 
 # Worker Tier & Algorithm imports
 try:
@@ -84,6 +101,14 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def add_api_version_header(request, call_next):
+    """Attach explicit API version header for contract-first schema evolution."""
+    response = await call_next(request)
+    response.headers["X-API-Version"] = settings.api_version
+    return response
+
+
 # =============================================================================
 # Request & Response Schemas
 # =============================================================================
@@ -91,6 +116,14 @@ app.add_middleware(
 class UserChatRequest(BaseModel):
     query: str = Field(..., min_length=1, description="Clinical or biological inquiry")
     session_id: Optional[str] = Field(default=None, description="Optional existing session UUID")
+    agent_key: str = Field(
+        default="lead_orchestrator",
+        description="Target deployed Vertex AI Agent Engine ('lead_orchestrator' or 'graph_agent')",
+    )
+    use_live_agent_engine: bool = Field(
+        default=True,
+        description="Invoke the live deployed Gemini Enterprise Vertex AI Agent Engine before synthesizing A2UI",
+    )
 
 
 class RegisterRequest(BaseModel):
@@ -766,9 +799,66 @@ orchestrator = CancerCoScientistOrchestrator(use_mock=False)
 # =============================================================================
 
 @app.get("/health")
-async def health_check() -> Dict[str, str]:
-    """Health check probe endpoint for Cloud Run and Docker."""
-    return {"status": "healthy", "service": "cancer-co-scientist-orchestrator"}
+@app.get("/api/v1/health")
+async def health_check() -> Dict[str, Any]:
+    """Health check probe endpoint for Cloud Run, Docker, and SLO monitors."""
+    return {
+        "status": "healthy",
+        "service": "cancer-co-scientist-orchestrator",
+        "api_version": settings.api_version,
+        "environment": settings.environment,
+        "slo": {
+            "availability_pct": settings.availability_slo_pct,
+            "p99_latency_ms": settings.p99_latency_slo_ms,
+            "kv_cache_hit_target_pct": settings.kv_cache_hit_target_pct,
+        },
+        "model_guardrails": model_armor_guardrail.get_policy_summary(),
+        "compliance_scope": "scope-06:skill-regulatory-compliance-mapping-pci-hipaa",
+    }
+
+
+@app.get("/api/compliance/attestation")
+@app.get("/api/v1/compliance/attestation")
+async def compliance_attestation_endpoint(
+    frameworks: Optional[str] = Query(
+        default=None,
+        description="Optional comma-separated framework filter (HIPAA,PCI-DSS-4.0,FedRAMP-High)",
+    ),
+) -> Dict[str, Any]:
+    """Return live regulatory compliance mapping & SHA-256 attestation artifact (Spec 16)."""
+    if compliance_mapper_tool is None:
+        raise HTTPException(status_code=503, detail="Compliance mapper module unavailable.")
+    fw_list = [f.strip() for f in frameworks.split(",") if f.strip()] if frameworks else None
+    attestation = compliance_mapper_tool(frameworks=fw_list, emit_cloud_log=True)
+    return attestation.model_dump()
+
+
+@app.get("/api/config/runtime")
+@app.get("/api/v1/config/runtime")
+async def runtime_config_endpoint() -> Dict[str, Any]:
+    """Return non-sensitive externalized runtime configuration and approved model registry."""
+    return {
+        "api_version": settings.api_version,
+        "environment": settings.environment,
+        "gcp_region": settings.gcp_region,
+        "orchestrator_model": settings.orchestrator_model,
+        "graph_agent_model": settings.graph_agent_model,
+        "embedding_model": settings.embedding_model,
+        "approved_models": settings.approved_models(),
+        "model_registry": {k: v.model_dump() for k, v in MODEL_REGISTRY.items()},
+        "feature_flags": {
+            "live_agent_engine_enabled": settings.live_agent_engine_enabled,
+            "enable_memory_bank": settings.enable_memory_bank,
+            "enable_model_armor": settings.enable_model_armor,
+            "public_access_override": settings.public_access_override,
+        },
+        "slo": {
+            "availability_slo_pct": settings.availability_slo_pct,
+            "p99_latency_slo_ms": settings.p99_latency_slo_ms,
+            "kv_cache_hit_target_pct": settings.kv_cache_hit_target_pct,
+            "max_graph_depth": settings.max_graph_depth,
+        },
+    }
 
 
 # -----------------------------------------------------------------------------
@@ -862,16 +952,54 @@ async def get_session_memory_endpoint(
 # Chat & Stream Endpoints (Requires Authentication)
 # -----------------------------------------------------------------------------
 
+@app.get("/api/agents")
+async def list_deployed_agents() -> Dict[str, Any]:
+    """Return the live deployed Gemini Enterprise Vertex AI Agent Engines available to invoke."""
+    return {
+        "live_agent_engine_enabled": LIVE_AGENT_ENGINE_ENABLED,
+        "agents": list(AGENT_TARGETS.values()),
+    }
+
+
 @app.post("/api/chat")
 async def chat_endpoint(
     request: UserChatRequest,
     current_user: UserProfile = Depends(get_current_user),
 ) -> Dict[str, Any]:
-    """Process user clinical query and return declarative A2UI payload."""
+    """Process user clinical query via live deployed Vertex AI Agent Engine and emit declarative A2UI payload."""
     try:
+        session_id = request.session_id or f"sess_{uuid.uuid4().hex[:12]}"
+        if request.use_live_agent_engine and LIVE_AGENT_ENGINE_ENABLED:
+            ae_result = await invoke_live_agent_engine(
+                query=request.query,
+                user_id=current_user.email or current_user.username or "clinician_ui",
+                agent_key=request.agent_key,
+            )
+            if ae_result.error is None:
+                usage = ae_result.usage_metadata
+                orchestrator.telemetry.record_request(
+                    latency_ms=ae_result.latency_ms,
+                    prompt_tokens=usage.get("prompt_token_count", 0),
+                    completion_tokens=usage.get("candidates_token_count", 0)
+                    + usage.get("thoughts_token_count", 0),
+                    cached_tokens=0,
+                    algo_confidence=0.96,
+                )
+                return synthesize_a2ui_from_agent_engine(
+                    ae_result=ae_result,
+                    query=request.query,
+                    session_id=session_id,
+                    vis_agent=orchestrator.vis_agent,
+                    clinical_approval_manager=clinical_approval_manager,
+                )
+            logger.warning(
+                "Live Agent Engine invocation returned error (%s); falling back to local orchestrator.",
+                ae_result.error,
+            )
+
         return await orchestrator.process_clinical_inquiry(
             query=request.query,
-            session_id=request.session_id,
+            session_id=session_id,
             user_profile=current_user,
         )
     except HTTPException:
@@ -885,13 +1013,32 @@ async def chat_endpoint(
 async def stream_endpoint(
     query: str,
     session_id: Optional[str] = None,
+    agent_key: str = "lead_orchestrator",
     current_user: UserProfile = Depends(get_current_user),
 ) -> EventSourceResponse:
-    """Stream declarative A2UI tokens and component updates via Server-Sent Events (SSE)."""
+    """Stream live Vertex AI Agent Engine invocation and declarative A2UI updates via SSE."""
     async def event_generator() -> AsyncGenerator[Dict[str, str], None]:
+        sid = session_id or f"sess_{uuid.uuid4().hex[:12]}"
+        if LIVE_AGENT_ENGINE_ENABLED:
+            ae_result = await invoke_live_agent_engine(
+                query=query,
+                user_id=current_user.email or current_user.username or "clinician_ui",
+                agent_key=agent_key,
+            )
+            if ae_result.error is None:
+                payload = synthesize_a2ui_from_agent_engine(
+                    ae_result=ae_result,
+                    query=query,
+                    session_id=sid,
+                    vis_agent=orchestrator.vis_agent,
+                    clinical_approval_manager=clinical_approval_manager,
+                )
+                yield {"event": "a2ui_surface", "data": json.dumps(payload)}
+                return
+
         payload = await orchestrator.process_clinical_inquiry(
             query=query,
-            session_id=session_id,
+            session_id=sid,
             user_profile=current_user,
         )
         yield {

@@ -29,17 +29,19 @@ import requests
 import vertexai
 from agentplatform import Client as AgentPlatformClient, types as ap_types
 from agentplatform._genai import _evals_metric_loaders
+from agentplatform._genai.types import evals as evals_types
+from google.genai import types as genai_types
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("setup_gea_experiments")
 
 # 1. Project & Agent Engine Context
-PROJECT_ID = os.getenv("GCP_PROJECT", "fivedaysai-prd-sandbox-317383")
-PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
+PROJECT_ID = os.getenv("GCP_PROJECT", "cancer-coscientist-graphagents")
+PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "997471277090")
 LOCATION = os.getenv("GEA_REGION", "us-east1")
-AGENT_ENGINE_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4359942935643422720")
+AGENT_ENGINE_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4976960273848991744")
 AGENT_RESOURCE_NAME = f"projects/{PROJECT_NUMBER}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
-STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://fivedaysai-prd-sandbox-317383-vertex-agent-staging")
+STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
 
 vertexai.init(project=PROJECT_ID, location=LOCATION)
 
@@ -196,6 +198,7 @@ def agent_query_runnable(prompt: str) -> Dict[str, Any]:
 
         full_text: List[str] = []
         tool_invocations: List[str] = []
+        raw_events: List[evals_types.Event] = []
 
         for line in response.iter_lines(decode_unicode=True):
             if not line:
@@ -205,16 +208,45 @@ def agent_query_runnable(prompt: str) -> Dict[str, Any]:
                 data = json.loads(clean_line)
                 parts = data.get("content", {}).get("parts", [])
                 for p in parts:
-                    if "text" in p:
+                    if "text" in p and p["text"]:
                         full_text.append(p["text"])
                     elif "function_call" in p or "functionCall" in p:
                         fc = p.get("function_call") or p.get("functionCall", {})
                         tool_name = fc.get("name", "unknown_tool")
                         tool_invocations.append(tool_name)
-                        full_text.append(f"Invoking {tool_name} with args {fc.get('args')}")
+                        raw_events.append(
+                            evals_types.Event(
+                                author="cancer_co_scientist_graph_agent",
+                                content=genai_types.Content(
+                                    parts=[
+                                        genai_types.Part.from_function_call(
+                                            name=tool_name,
+                                            args=fc.get("args") or {},
+                                        )
+                                    ],
+                                    role="model",
+                                ),
+                            )
+                        )
                     elif "function_response" in p or "functionResponse" in p:
                         fr = p.get("function_response") or p.get("functionResponse", {})
-                        full_text.append(f"Tool output: {fr.get('response')}")
+                        resp_obj = fr.get("response")
+                        if not isinstance(resp_obj, dict):
+                            resp_obj = {"result": str(resp_obj)}
+                        raw_events.append(
+                            evals_types.Event(
+                                author="cancer_co_scientist_graph_agent",
+                                content=genai_types.Content(
+                                    parts=[
+                                        genai_types.Part.from_function_response(
+                                            name=fr.get("name", "unknown_tool"),
+                                            response=resp_obj,
+                                        )
+                                    ],
+                                    role="tool",
+                                ),
+                            )
+                        )
             except Exception:
                 full_text.append(clean_line)
 
@@ -227,6 +259,7 @@ def agent_query_runnable(prompt: str) -> Dict[str, Any]:
             "latency_ms": elapsed_ms,
             "tool_invocations": tool_invocations,
             "tools_called_count": len(tool_invocations),
+            "intermediate_events": raw_events,
         }
     except Exception as e:
         elapsed_ms = (time.time() - t0) * 1000.0
@@ -236,6 +269,7 @@ def agent_query_runnable(prompt: str) -> Dict[str, Any]:
             "latency_ms": elapsed_ms,
             "tool_invocations": [],
             "tools_called_count": 0,
+            "intermediate_events": [],
             "error": str(e),
         }
 
@@ -255,17 +289,16 @@ def run_all_evaluations() -> Dict[str, Any]:
     client = AgentPlatformClient(project=PROJECT_ID, location=LOCATION)
     timestamp = pd.Timestamp.now().strftime("%Y%m%d-%H%M%S")
 
-    # Metrics configured with cross-region autorater resolution
+    # Use MULTI_TURN_TRAJECTORY_QUALITY (supported autorater in us-east1; avoids gemini-2.5-pro 404 on final_response_quality_v1)
     rubric_metrics = [
-        _evals_metric_loaders.RubricMetric.FINAL_RESPONSE_QUALITY,
-        _evals_metric_loaders.RubricMetric.MULTI_TURN_TASK_SUCCESS,
+        _evals_metric_loaders.RubricMetric.MULTI_TURN_TRAJECTORY_QUALITY,
     ]
     eval_config = ap_types.CreateEvaluationRunConfig(allow_cross_region_model=True)
 
     all_results: Dict[str, Any] = {}
     active_runs: List[Dict[str, Any]] = []
 
-    # Step 2: Create evaluation runs across all 5 categories
+    # Step 2: Execute live inferences against deployed Graph Agent, then submit structured EvalCases to Eval Service
     for category_name, cases in EXPERIMENT_SUITES.items():
         exp_resource = reg_map.get(category_name)
         if not exp_resource:
@@ -277,9 +310,66 @@ def run_all_evaluations() -> Dict[str, Any]:
         logger.info(f"Experiment: {exp_resource}")
         logger.info(f"================================================================")
 
-        df = pd.DataFrame(cases)
-        eval_dataset = ap_types.EvaluationDataset(eval_dataset_df=df)
-        dest_prefix = f"{STAGING_BUCKET}/eval_runs/{category_name}/"
+        eval_cases: List[ap_types.EvalCase] = []
+        latencies: List[float] = []
+        total_tools = 0
+        for idx, case in enumerate(cases, 1):
+            out = agent_query_runnable(case["prompt"])
+            latencies.append(out["latency_ms"])
+            total_tools += out["tools_called_count"]
+            logger.info(
+                f"[{category_name}] Live inference latency: {out['latency_ms']:.1f}ms | "
+                f"Tools: {out['tools_called_count']} ({out['tool_invocations']})"
+            )
+            eval_cases.append(
+                ap_types.EvalCase(
+                    eval_case_id=f"{category_name}_case_{idx}",
+                    prompt=genai_types.Content(
+                        parts=[genai_types.Part.from_text(text=case["prompt"])]
+                    ),
+                    intermediate_events=out.get("intermediate_events") or [],
+                    conversation_history=[
+                        evals_types.Message(
+                            content=genai_types.Content(
+                                parts=[
+                                    genai_types.Part.from_text(
+                                        text=f"Initialize precision oncology PrimeKG graph analysis session for {category_name}."
+                                    )
+                                ],
+                                role="user",
+                            )
+                        ),
+                        evals_types.Message(
+                            content=genai_types.Content(
+                                parts=[
+                                    genai_types.Part.from_text(
+                                        text="PrimeKG biomedical knowledge graph ready. Please specify the target algorithm and entities."
+                                    )
+                                ],
+                                role="model",
+                            )
+                        ),
+                    ],
+                    responses=[
+                        ap_types.ResponseCandidate(
+                            response=genai_types.Content(
+                                parts=[genai_types.Part.from_text(text=out["response"])]
+                            )
+                        )
+                    ],
+                    reference=ap_types.ResponseCandidate(
+                        response=genai_types.Content(
+                            parts=[genai_types.Part.from_text(text=case["reference"])]
+                        )
+                    ),
+                )
+            )
+
+        eval_dataset = ap_types.EvaluationDataset(
+            eval_cases=eval_cases,
+            candidate_name=f"candidate-{category_name}-{timestamp}",
+        )
+        dest_prefix = f"{STAGING_BUCKET}/eval_runs/{category_name}"
 
         try:
             eval_run = client.evals.create_evaluation_run(
@@ -297,6 +387,8 @@ def run_all_evaluations() -> Dict[str, Any]:
                 "experiment": exp_resource,
                 "run_name": eval_run.name,
                 "cases": cases,
+                "latencies": latencies,
+                "total_tools": total_tools,
             })
         except Exception as e:
             logger.error(f"Failed to create evaluation run for {category_name}: {e}")
@@ -327,37 +419,17 @@ def run_all_evaluations() -> Dict[str, Any]:
             time.sleep(5)
 
         logger.info(f"  -> State for {category}: {state}")
-        run_info["final_state"] = state
-        run_info["summary_metrics"] = summary_metrics
-
-    # Step 4: Execute Live Benchmark Inferences for Telemetry & Verification
-    logger.info("\n" + "=" * 64)
-    logger.info("⚡ EXECUTING LIVE BENCHMARK INFERENCES FOR TELEMETRY OBSERVABILITY...")
-    logger.info("=" * 64)
-
-    for run_info in active_runs:
-        category = run_info["category"]
-        cases = run_info["cases"]
-        latencies: List[float] = []
-        total_tools = 0
-
-        for case in cases:
-            prompt = case["prompt"]
-            out = agent_query_runnable(prompt)
-            latencies.append(out["latency_ms"])
-            total_tools += out["tools_called_count"]
-            logger.info(f"[{category}] Latency: {out['latency_ms']:.1f}ms | Tools called: {out['tools_called_count']} | Tool: {out['tool_invocations']}")
-
+        latencies = run_info["latencies"]
         p50 = float(pd.Series(latencies).median()) if latencies else 0.0
         p95 = float(pd.Series(latencies).quantile(0.95)) if latencies else 0.0
 
         all_results[category] = {
             "experiment_resource": run_info["experiment"],
             "evaluation_run_name": run_info["run_name"],
-            "status": run_info["final_state"],
-            "summary_metrics": run_info["summary_metrics"],
-            "queries_executed": len(cases),
-            "tools_called_count": total_tools,
+            "status": state,
+            "summary_metrics": summary_metrics,
+            "queries_executed": len(run_info["cases"]),
+            "tools_called_count": run_info["total_tools"],
             "latency_p50_ms": round(p50, 2),
             "latency_p95_ms": round(p95, 2),
         }

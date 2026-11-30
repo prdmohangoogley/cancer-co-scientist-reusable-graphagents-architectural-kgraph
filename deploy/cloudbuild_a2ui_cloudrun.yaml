@@ -1,0 +1,13 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-f'
+      - 'apps/co-scientist/Dockerfile'
+      - '-t'
+      - 'us-east1-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:latest'
+      - '.'
+images:
+  - 'us-east1-docker.pkg.dev/$PROJECT_ID/co-scientist-a2ui/a2ui-web:latest'
+options:
+  logging: CLOUD_LOGGING_ONLY
