@@ -45,6 +45,8 @@ LOCATION = os.getenv("GEA_REGION", "us-east1")
 AGENT_ENGINE_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4976960273848991744")
 AGENT_RESOURCE_NAME = f"projects/{PROJECT_NUMBER}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
 STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
+TARGET_MODEL = os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon")
+JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon")
 
 
 # =============================================================================
@@ -473,6 +475,7 @@ def run_graph_agent_trajectory_suite() -> Dict[str, Any]:
     logger.info("=" * 70)
     logger.info("🚀 STARTING GRAPH AGENT TRAJECTORY EVALUATION SUITE (SPEC 13)")
     logger.info(f"Target Agent Engine: {AGENT_RESOURCE_NAME}")
+    logger.info(f"Candidate Model: {TARGET_MODEL} | Judge Model: {JUDGE_MODEL}")
     logger.info(f"Region: {LOCATION} | Project: {PROJECT_ID}")
     logger.info("=" * 70)
 
@@ -505,10 +508,14 @@ def run_graph_agent_trajectory_suite() -> Dict[str, Any]:
                 "vertex-ai-evaluation-agent-engine-id": AGENT_ENGINE_ID,
                 "agent_id": AGENT_ENGINE_ID,
                 "agent": "cancer-co-scientist-graph-agent",
+                "target_model": TARGET_MODEL,
+                "judge_model": JUDGE_MODEL,
             },
             "metadata": {
                 "description": "Spec 13 - Graph Agent Glass Box Multi-Turn Trajectory Evaluation Suite",
                 "agent_resource_name": AGENT_RESOURCE_NAME,
+                "target_model": TARGET_MODEL,
+                "judge_model": JUDGE_MODEL,
             },
         }
         r = requests.post(url, headers=headers, json=body, timeout=30)
@@ -529,17 +536,28 @@ def run_graph_agent_trajectory_suite() -> Dict[str, Any]:
         candidate_name=candidate_name,
     )
 
-    # Step 4: Configure Native Agent Platform Autorater Metrics
+    # Step 4: Configure Native Agent Platform Autorater Metrics (Judge: Gemini 4 Neon)
+    neon_trajectory_judge = ap_types.LLMMetric(
+        name="biomedical_trajectory_judge_neon",
+        prompt_template=(
+            "Evaluate the Graph Agent's biomedical tool trajectory and final response for "
+            "PrimeKG grounding, correct graph algorithm selection, and zero hallucination. "
+            "Prompt: {prompt}\nResponse: {response}\n"
+            "Score 1 to 5 where 5 is fully grounded, accurate, and optimal."
+        ),
+        judge_model=JUDGE_MODEL,
+    )
     rubric_metrics = [
         metric_loaders.RubricMetric.MULTI_TURN_TRAJECTORY_QUALITY,
         metric_loaders.RubricMetric.MULTI_TURN_TOOL_USE_QUALITY,
         metric_loaders.RubricMetric.MULTI_TURN_TASK_SUCCESS,
         metric_loaders.RubricMetric.FINAL_RESPONSE_QUALITY,
+        neon_trajectory_judge,
     ]
     eval_config = ap_types.CreateEvaluationRunConfig(allow_cross_region_model=True)
     dest_prefix = f"{STAGING_BUCKET}/eval_runs/graph_agent_trajectory_suite/"
 
-    logger.info(f"\n🚀 Launching Native Trajectory Evaluation Run on Agent Platform...")
+    logger.info(f"\n🚀 Launching Native Trajectory Evaluation Run on Agent Platform (Judge: {JUDGE_MODEL})...")
     eval_run = client.evals.create_evaluation_run(
         display_name=f"graph-agent-trajectory-{timestamp}",
         evaluation_experiment=exp_resource,
@@ -547,6 +565,7 @@ def run_graph_agent_trajectory_suite() -> Dict[str, Any]:
         metrics=rubric_metrics,
         agent=AGENT_RESOURCE_NAME,
         dest=dest_prefix,
+        labels={"target_model": TARGET_MODEL, "judge_model": JUDGE_MODEL},
         config=eval_config,
     )
     logger.info(f"✅ Created Trajectory EvaluationRun: {eval_run.name} (state: {eval_run.state})")
@@ -584,6 +603,7 @@ def run_graph_agent_trajectory_suite() -> Dict[str, Any]:
     print("🏆 FINAL GRAPH AGENT TRAJECTORY EVALUATION SCORECARD (SPEC 13)")
     print("=" * 72)
     print(f"Target Agent: {AGENT_RESOURCE_NAME}")
+    print(f"Candidate Model: {TARGET_MODEL} | Judge Model: {JUDGE_MODEL}")
     print(f"Evaluation Experiment: {exp_resource}")
     print(f"Evaluation Run: {eval_run.name}")
     print(f"Evaluation Status: {final_state}")

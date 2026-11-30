@@ -4,6 +4,10 @@
 
 This document is the dedicated reference for **every type of evaluation** executed across **Cancer Co-Scientist & Reusable GraphAgents** (`cancer-coscientist-graphagents`). Following **DOC-01** (*AI Agent Quality Engineering & Observability*), our evaluation strategy deliberately goes **far beyond LLM-as-a-Judge**—combining deterministic Information Retrieval (IR) metrics, glass-box multi-turn trajectory assertions, continuous 10-minute online production monitors, adversarial security/compliance tests, and 7-rubric governance audits.
 
+> **Evaluation Model Matrix**:
+> - **Evaluated Candidate Models**: **Gemini 4 Argon** (`gemini-4-argon`, Graph Agent Worker) & **Gemini 4 Carbon** (`gemini-4-carbon`, Lead Orchestrator)
+> - **LLM Judge / Autorater Model**: **Gemini 4 Neon** (`gemini-4-neon`, configured via `EVAL_JUDGE_MODEL` in [`apps/co-scientist/agent/config.py`](../apps/co-scientist/agent/config.py))
+
 ---
 
 ## 1. Evaluation Pyramid & Coverage Matrix
@@ -56,14 +60,16 @@ We evaluate both deployed agents as **glass-box trajectories**—inspecting not 
 ### 3.1 Graph Agent Worker Trajectory Suite (`Spec 13`)
 - **Script**: [`packages/graphagent/evals/trajectory_eval_suite.py`](../packages/graphagent/evals/trajectory_eval_suite.py)
 - **Target**: `cancer-co-scientist-graph-agent` (`gemini-4-argon`, `reasoningEngines/4976960273848991744`)
+- **Judge / Autorater Model**: `gemini-4-neon` (`biomedical_trajectory_judge_neon` + Agent Platform rubrics)
 - **What It Tests**: 5 golden multi-turn clinical trajectory cases covering `query_primekg_graph`, `execute_discrete_graph_algorithm`, structural hub analytics, and active `MemoryBankServiceClient` entity recall (`Osimertinib`, `EGFR`, `NSCLC`, `SCLC`).
 - **Deterministic Assertions**: Exact/ordered tool invocation matching (`EXACT`, `IN_ORDER`, `ANY_ORDER`).
-- **Native Agent Platform Autoraters**: `multi_turn_trajectory_quality_v1`, `multi_turn_tool_use_quality_v1`, `multi_turn_task_success_v1`, `final_response_quality_v1`.
+- **Native Agent Platform Autoraters**: `multi_turn_trajectory_quality_v1`, `multi_turn_tool_use_quality_v1`, `multi_turn_task_success_v1`, `final_response_quality_v1`, `biomedical_trajectory_judge_neon` (`gemini-4-neon`).
 - **Latest Verified Result**: `EvaluationRunState.SUCCEEDED` (detailed forensic trace in [`GEA_EXPERIMENTS_FORENSIC_REPORT_AND_SCORECARD.md`](./GEA_EXPERIMENTS_FORENSIC_REPORT_AND_SCORECARD.md)).
 
 ### 3.2 Lead Orchestrator Trajectory Suite (`Spec 14`)
 - **Script**: [`apps/co-scientist/evals/orchestrator_trajectory_eval_suite.py`](../apps/co-scientist/evals/orchestrator_trajectory_eval_suite.py)
 - **Target**: `cancer-co-scientist-lead-orchestrator` (`gemini-4-carbon`, `reasoningEngines/2344606291650936832`)
+- **Judge / Autorater Model**: `gemini-4-neon` (`orchestration_clinical_judge_neon` + Agent Platform rubrics)
 - **What It Tests**: 5 golden multi-agent orchestration cases verifying end-to-end tool delegation order across:
   - `inspect_memory_bank` $\to$ `delegate_to_graph_agent` $\to$ `verify_oncology_guidelines` $\to$ `generate_a2ui_payload`
 - **Latest Verified Result**: `EvaluationRunState.SUCCEEDED`.

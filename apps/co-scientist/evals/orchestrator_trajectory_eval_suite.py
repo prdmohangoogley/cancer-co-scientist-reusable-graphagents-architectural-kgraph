@@ -48,6 +48,8 @@ LOCATION = os.getenv("GEA_REGION", "us-east1")
 LEAD_ORCHESTRATOR_ID = os.getenv("GEA_LEAD_ORCHESTRATOR_ID", "2344606291650936832")
 AGENT_RESOURCE_NAME = f"projects/{PROJECT_NUMBER}/locations/{LOCATION}/reasoningEngines/{LEAD_ORCHESTRATOR_ID}"
 STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
+TARGET_MODEL = os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon")
+JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon")
 
 
 # =============================================================================
@@ -642,6 +644,7 @@ def run_orchestrator_trajectory_suite() -> Dict[str, Any]:
     logger.info("=" * 70)
     logger.info("🚀 STARTING LEAD ORCHESTRATOR TRAJECTORY EVALUATION SUITE (SPEC 14)")
     logger.info(f"Target Agent Engine: {AGENT_RESOURCE_NAME}")
+    logger.info(f"Candidate Model: {TARGET_MODEL} | Judge Model: {JUDGE_MODEL}")
     logger.info(f"Region: {LOCATION} | Project: {PROJECT_ID}")
     logger.info("=" * 70)
 
@@ -674,10 +677,14 @@ def run_orchestrator_trajectory_suite() -> Dict[str, Any]:
                 "vertex-ai-evaluation-agent-engine-id": LEAD_ORCHESTRATOR_ID,
                 "agent_id": LEAD_ORCHESTRATOR_ID,
                 "agent": "cancer-co-scientist-lead-orchestrator",
+                "target_model": TARGET_MODEL,
+                "judge_model": JUDGE_MODEL,
             },
             "metadata": {
                 "description": "Spec 14 - Co-Scientist Lead Orchestrator Glass Box Trajectory Evaluation Suite",
                 "agent_resource_name": AGENT_RESOURCE_NAME,
+                "target_model": TARGET_MODEL,
+                "judge_model": JUDGE_MODEL,
             },
         }
         r = requests.post(url, headers=headers, json=body, timeout=30)
@@ -698,17 +705,28 @@ def run_orchestrator_trajectory_suite() -> Dict[str, Any]:
         candidate_name=candidate_name,
     )
 
-    # Step 4: Configure Native Agent Platform Autorater Metrics
+    # Step 4: Configure Native Agent Platform Autorater Metrics (Judge: Gemini 4 Neon)
+    neon_orchestration_judge = ap_types.LLMMetric(
+        name="orchestration_clinical_judge_neon",
+        prompt_template=(
+            "Evaluate the Lead Orchestrator's multi-agent delegation trajectory "
+            "(Memory Bank -> Graph Agent -> Oncology Guidelines -> Declarative A2UI) "
+            "and clinical accuracy. Prompt: {prompt}\nResponse: {response}\n"
+            "Score 1 to 5 where 5 is strictly compliant, grounded, and accurate."
+        ),
+        judge_model=JUDGE_MODEL,
+    )
     rubric_metrics = [
         metric_loaders.RubricMetric.MULTI_TURN_TRAJECTORY_QUALITY,
         metric_loaders.RubricMetric.MULTI_TURN_TOOL_USE_QUALITY,
         metric_loaders.RubricMetric.MULTI_TURN_TASK_SUCCESS,
         metric_loaders.RubricMetric.FINAL_RESPONSE_QUALITY,
+        neon_orchestration_judge,
     ]
     eval_config = ap_types.CreateEvaluationRunConfig(allow_cross_region_model=True)
     dest_prefix = f"{STAGING_BUCKET}/eval_runs/co_scientist_trajectory_suite/"
 
-    logger.info(f"\n🚀 Launching Native Lead Orchestrator Trajectory Evaluation Run on Agent Platform...")
+    logger.info(f"\n🚀 Launching Native Lead Orchestrator Trajectory Evaluation Run on Agent Platform (Judge: {JUDGE_MODEL})...")
     eval_run = client.evals.create_evaluation_run(
         display_name=f"lead-orchestrator-trajectory-{timestamp}",
         evaluation_experiment=exp_resource,
@@ -716,6 +734,7 @@ def run_orchestrator_trajectory_suite() -> Dict[str, Any]:
         metrics=rubric_metrics,
         agent=AGENT_RESOURCE_NAME,
         dest=dest_prefix,
+        labels={"target_model": TARGET_MODEL, "judge_model": JUDGE_MODEL},
         config=eval_config,
     )
     logger.info(f"✅ Created Orchestrator Trajectory EvaluationRun: {eval_run.name} (state: {eval_run.state})")
@@ -753,6 +772,7 @@ def run_orchestrator_trajectory_suite() -> Dict[str, Any]:
     print("🏆 FINAL CO-SCIENTIST LEAD ORCHESTRATOR TRAJECTORY SCORECARD (SPEC 14)")
     print("=" * 72)
     print(f"Target Agent: {AGENT_RESOURCE_NAME}")
+    print(f"Candidate Model: {TARGET_MODEL} | Judge Model: {JUDGE_MODEL}")
     print(f"Evaluation Experiment: {exp_resource}")
     print(f"Evaluation Run: {eval_run.name}")
     print(f"Evaluation Status: {final_state}")

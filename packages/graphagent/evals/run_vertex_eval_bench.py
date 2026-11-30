@@ -169,7 +169,9 @@ def run_evaluation_bench(verbose: bool = True) -> Dict[str, Any]:
             aiplatform.log_params({
                 "reasoning_engine_id": REASONING_ENGINE_ID,
                 "benchmark_suite": "golden_15_cases",
-                "model": "gemini-2.5-flash",
+                "model": os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"),
+                "orchestrator_model": os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon"),
+                "judge_model": os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon"),
                 "total_cases": total_cases,
             })
             aiplatform.log_metrics({

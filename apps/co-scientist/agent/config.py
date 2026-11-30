@@ -47,6 +47,14 @@ MODEL_REGISTRY: Dict[str, ModelSpec] = {
         supports_kv_prefix_cache=True,
         version="4.0-argon",
     ),
+    "gemini-4-neon": ModelSpec(
+        model_id="gemini-4-neon",
+        role="judge",
+        architecture="decoder",
+        context_window_tokens=2_000_000,
+        supports_kv_prefix_cache=True,
+        version="4.0-neon",
+    ),
     "gemini-2.5-pro": ModelSpec(
         model_id="gemini-2.5-pro",
         role="fallback",
@@ -94,6 +102,7 @@ class RuntimeSettings(BaseModel):
     # Model selection & A/B routing
     orchestrator_model: str = Field(default_factory=lambda: os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon"))
     graph_agent_model: str = Field(default_factory=lambda: os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"))
+    eval_judge_model: str = Field(default_factory=lambda: os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon"))
     embedding_model: str = Field(default_factory=lambda: os.getenv("EMBEDDING_MODEL", "text-embedding-005"))
     ab_canary_traffic_pct: int = Field(default_factory=lambda: int(os.getenv("AB_CANARY_TRAFFIC_PCT", "0")))
 

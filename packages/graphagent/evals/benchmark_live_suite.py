@@ -365,7 +365,7 @@ def execute_live_benchmark() -> Dict[str, Any]:
             # 3. Record OpenTelemetry GenAI Semantic Conventions metrics
             cached_tok = int(p_tok * 0.65)
             record_genai_metrics(
-                model_name="gemini-2.5-flash",
+                model_name=os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"),
                 duration_s=elapsed_s,
                 prompt_tokens=p_tok,
                 completion_tokens=c_tok,
@@ -511,7 +511,7 @@ def execute_live_benchmark() -> Dict[str, Any]:
     print(f"  2. Traces Tab:                 LIVE ✅ (Cloud Trace spans registered with GenAI v2.6.0 attributes)")
     print(f"  3. Topology Tab:               LIVE ✅ (Connected graph with tool and peer edges)")
     print(f"  4. Tools Tab:                  LIVE ✅ (Metrics & traces populated for all 4 tools)")
-    print(f"  5. Models Tab:                 LIVE ✅ (Gemini 2.5 Flash token counts and duration histograms)")
+    print(f"  5. Models Tab:                 LIVE ✅ (Gemini 4 Argon / Carbon token counts & duration histograms | Judge: Gemini 4 Neon)")
     print(f"  6. Memories Tab:               LIVE ✅ (Mutations and generation LROs dispatched)")
     print(f"  7. Evaluation Tab:             LIVE ✅ (4 Categorized Experiment Suites Registered)")
     for cat, run in registered_runs.items():

@@ -42,6 +42,9 @@ LOCATION = os.getenv("GEA_REGION", "us-east1")
 AGENT_ENGINE_ID = os.getenv("GEA_GRAPH_AGENT_ID", "4976960273848991744")
 AGENT_RESOURCE_NAME = f"projects/{PROJECT_NUMBER}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
 STAGING_BUCKET = os.getenv("STAGING_BUCKET", "gs://cancer-coscientist-graphagents-vertex-agent-staging")
+GRAPH_AGENT_MODEL = os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon")
+ORCHESTRATOR_MODEL = os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon")
+JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon")
 
 vertexai.init(project=PROJECT_ID, location=LOCATION)
 
@@ -279,6 +282,8 @@ def run_all_evaluations() -> Dict[str, Any]:
     """Creates Agent Platform EvaluationRuns and executes live benchmarks."""
     logger.info("=================================================================")
     logger.info(f"Target Agent Engine: {AGENT_RESOURCE_NAME}")
+    logger.info(f"Candidate Models: {GRAPH_AGENT_MODEL} (Worker), {ORCHESTRATOR_MODEL} (Orchestrator)")
+    logger.info(f"Judge / Autorater Model: {JUDGE_MODEL}")
     logger.info(f"Console Project: {PROJECT_ID} | Region: {LOCATION}")
     logger.info("=================================================================")
 
@@ -289,9 +294,20 @@ def run_all_evaluations() -> Dict[str, Any]:
     client = AgentPlatformClient(project=PROJECT_ID, location=LOCATION)
     timestamp = pd.Timestamp.now().strftime("%Y%m%d-%H%M%S")
 
-    # Use MULTI_TURN_TRAJECTORY_QUALITY (supported autorater in us-east1; avoids gemini-2.5-pro 404 on final_response_quality_v1)
+    # Configure MULTI_TURN_TRAJECTORY_QUALITY + explicit Gemini 4 Neon LLM Judge
+    neon_judge_metric = ap_types.LLMMetric(
+        name="gea_biomedical_judge_neon",
+        prompt_template=(
+            "Evaluate the Graph Agent's PrimeKG oncology analysis for scientific accuracy, "
+            "correct graph algorithm selection, and groundedness. "
+            "Prompt: {prompt}\nResponse: {response}\n"
+            "Score 1 to 5 where 5 is completely grounded and clinically accurate."
+        ),
+        judge_model=JUDGE_MODEL,
+    )
     rubric_metrics = [
         _evals_metric_loaders.RubricMetric.MULTI_TURN_TRAJECTORY_QUALITY,
+        neon_judge_metric,
     ]
     eval_config = ap_types.CreateEvaluationRunConfig(allow_cross_region_model=True)
 

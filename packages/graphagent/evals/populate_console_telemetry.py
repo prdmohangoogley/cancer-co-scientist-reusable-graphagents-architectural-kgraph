@@ -242,7 +242,7 @@ def populate_telemetry(
 
         # 3. Record GenAI Semantic Conventions (ADK OTel instruments)
         record_genai_metrics(
-            model_name="gemini-2.5-flash",
+            model_name=os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon"),
             duration_s=elapsed_s,
             prompt_tokens=prompt_tok,
             completion_tokens=comp_tok,
@@ -251,7 +251,7 @@ def populate_telemetry(
             agent_name="cancer-co-scientist-lead-orchestrator",
         )
         record_genai_metrics(
-            model_name="gemini-2.5-flash",
+            model_name=os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"),
             duration_s=g_elapsed_s,
             prompt_tokens=g_prompt_tok,
             completion_tokens=g_comp_tok,
@@ -283,7 +283,9 @@ def populate_telemetry(
                 "prompt_tokens": prompt_tok,
                 "completion_tokens": comp_tok,
                 "cached_tokens": cached_tok,
-                "model": "gemini-2.5-flash",
+                "orchestrator_model": os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon"),
+                "graph_agent_model": os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"),
+                "judge_model": os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon"),
             },
         )
 

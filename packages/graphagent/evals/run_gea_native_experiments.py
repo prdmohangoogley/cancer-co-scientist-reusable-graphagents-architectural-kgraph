@@ -57,6 +57,9 @@ PROJECT_NUMBER = os.getenv("GCP_PROJECT_NUMBER", "301802433103")
 LOCATION = os.getenv("GEA_REGION") or "us-east1"
 STAGING_BUCKET = os.getenv("STAGING_BUCKET") or f"gs://{PROJECT_ID}-vertex-agent-staging"
 GRAPH_AGENT_ID = os.getenv("GEA_GRAPH_AGENT_ID") or "4359942935643422720"
+GRAPH_AGENT_MODEL = os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon")
+ORCHESTRATOR_MODEL = os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon")
+JUDGE_MODEL = os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon")
 RUNTIME_REVISION = "7"
 
 CATEGORY_EXPERIMENT_MAP = {
@@ -233,7 +236,9 @@ def run_gea_experiment_suite() -> Dict[str, Any]:
                     "runtime_revision": RUNTIME_REVISION,
                     "service_name": "cancer-co-scientist-graph-agent",
                     "category": cat_name,
-                    "model": "gemini-2.5-flash",
+                    "model": GRAPH_AGENT_MODEL,
+                    "orchestrator_model": ORCHESTRATOR_MODEL,
+                    "judge_model": JUDGE_MODEL,
                     "traffic_percent": 100,
                     "cases_count": len(cat_df),
                 })
@@ -289,7 +294,9 @@ def run_gea_experiment_suite() -> Dict[str, Any]:
                 "reasoning_engine_id": GRAPH_AGENT_ID,
                 "runtime_revision": RUNTIME_REVISION,
                 "service_name": "cancer-co-scientist-graph-agent",
-                "model": "gemini-2.5-flash",
+                "model": GRAPH_AGENT_MODEL,
+                "orchestrator_model": ORCHESTRATOR_MODEL,
+                "judge_model": JUDGE_MODEL,
                 "traffic_percent": 100,
                 "total_cases_evaluated": len(full_df),
                 "evaluation_framework": "vertexai.evaluation.EvalTask",

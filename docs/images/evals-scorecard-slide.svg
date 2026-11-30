@@ -190,9 +190,9 @@
   <text x="1048" y="560" font-size="11" font-weight="700" fill="#059669">EvalRun: SUCCEEDED</text>
 
   <rect x="834" y="584" width="390" height="68" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
-  <text x="848" y="604" font-size="11.5" font-weight="700" fill="#166534">Cost, Cache &amp; Public Access Readiness</text>
-  <text x="848" y="622" font-size="11" fill="#334155">• Prompt / KV Prefix Caching (≥60% hit): ~45% input token savings</text>
-  <text x="848" y="640" font-size="11" fill="#334155">• Public Cloud Run A2UI + Gemini Enterprise Live · $0.03–$0.05/query (Prod)</text>
+  <text x="848" y="604" font-size="11.5" font-weight="700" fill="#166534">Judge Model, Cache &amp; Public Access Readiness</text>
+  <text x="848" y="622" font-size="11" fill="#334155">• LLM Judge / Autorater: gemini-4-neon (Argon &amp; Carbon evals)</text>
+  <text x="848" y="640" font-size="11" fill="#334155">• KV Prefix Cache ≥60% (~45% savings) · $0.03–$0.05/query (Prod)</text>
 
   <!-- Footer -->
   <text x="36" y="698" font-size="11" fill="#64748b">Project: cancer-coscientist-graphagents (us-east1 / us-central1) · Standards: DOC-01, DOC-02, DOC-03, DOC-08, DOC-09, Spec 13–16</text>

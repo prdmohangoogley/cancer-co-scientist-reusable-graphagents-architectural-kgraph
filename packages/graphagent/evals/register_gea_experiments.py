@@ -119,7 +119,9 @@ def register_category_experiment(
         "agent_engine_id": AGENT_ENGINE_ID,
         "engine_resource": f"projects/301802433103/locations/{LOCATION}/agentEngines/{AGENT_ENGINE_ID}",
         "runtime_region": LOCATION,
-        "model": "gemini-2.5-flash",
+        "model": os.getenv("GRAPH_AGENT_MODEL", "gemini-4-argon"),
+        "orchestrator_model": os.getenv("ORCHESTRATOR_MODEL", "gemini-4-carbon"),
+        "judge_model": os.getenv("EVAL_JUDGE_MODEL", "gemini-4-neon"),
         "evaluation_type": "automated_golden_benchmark",
         **params,
     }
